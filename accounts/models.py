@@ -75,7 +75,7 @@ class Account(AbstractUser):
 
 
     def has_module_perms(self, add_label):
-        return True
+        return self.is_admin
 
 
 

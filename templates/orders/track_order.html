@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static tz %}
+
+{% block title %}Track order #{{ order.order_number }} | SkyBite{% endblock %}
+
+{% block content %}
+<section class="sb-pagetop">
+<div class="container">
+	<div class="sb-crumb"><a href="{% url 'home' %}">Home</a> / <a href="{% url 'my_orders' %}">My orders</a> / Track</div>
+	<div class="d-flex flex-wrap justify-content-between align-items-end">
+		<h2 class="mr-3">Track your drone</h2>
+		<span class="text-muted">Order <b class="text-dark">#{{ order.order_number }}</b> &middot; <span class="sb-status-badge s-{{ order.status|lower }}">{{ order.get_status_display }}</span></span>
+	</div>
+</div>
+</section>
+
+<section class="sb-section-sm">
+<div class="container">
+
+{% if order.status == 'Cancelled' %}
+	<div class="sb-empty">
+		<div class="ic"><i class="fa fa-times"></i></div>
+		<h4>This order was cancelled</h4>
+		<p class="text-muted">The drone will not fly for this order. Please contact us if this is a mistake.</p>
+		<a href="{% url 'store' %}" class="btn btn-primary">Order again</a>
+	</div>
+{% else %}
+
+<!-- the data-* values tell skybite.js where to put the drone -->
+<div class="sb-track" id="sbTrack"
+     data-status="{{ order.status }}"
+     data-flying-seconds="{{ flying_seconds }}"
+     data-flight-seconds="{{ flight_seconds }}"
+     data-status-url="{% url 'order_status' order.order_number %}">
+<div class="row align-items-center">
+
+	<div class="col-lg-5 mb-4 mb-lg-0">
+		<span class="sb-eyebrow">Live &middot; order #{{ order.order_number }}</span>
+		<h2 class="sb-title">
+			{% if order.status == 'Delivered' %}Your food has arrived!
+			{% elif order.status == 'Flying' %}Your drone is in the air
+			{% elif order.status == 'Packed' %}Packed &amp; ready for take-off
+			{% elif order.status == 'Preparing' %}The kitchen is cooking
+			{% else %}We received your order{% endif %}
+		</h2>
+		<p class="sb-sub">Drop point: <b class="text-white">{{ order.drop_point }}</b> &middot; {{ order.full_address }}</p>
+
+		<div class="sb-telemetry">
+			<div class="sb-tel"><div class="k">Altitude</div><div class="v"><span id="tel-alt">0</span> m</div></div>
+			<div class="sb-tel"><div class="k">Speed</div><div class="v"><span id="tel-speed">0</span> km/h</div></div>
+			<div class="sb-tel"><div class="k">Battery</div><div class="v"><span id="tel-bat">100</span>%</div></div>
+			<div class="sb-tel"><div class="k">Arriving in</div><div class="v" id="tel-eta">&ndash;</div></div>
+		</div>
+
+		<div class="sb-progress mb-3"><span id="tel-progress"></span></div>
+
+		<!-- steps come from the order status (changed by the admin) -->
+		<ul class="sb-status p-0 m-0" id="tel-status">
+			<li class="{% if order.step > 0 %}done{% elif order.step == 0 %}now{% endif %}"><span class="d"></span> Order placed</li>
+			<li class="{% if order.step > 1 %}done{% elif order.step == 1 %}now{% endif %}"><span class="d"></span> Kitchen is preparing</li>
+			<li class="{% if order.step > 2 %}done{% elif order.step == 2 %}now{% endif %}"><span class="d"></span> Packed &amp; loaded on drone</li>
+			<li class="{% if order.step > 3 %}done{% elif order.step == 3 %}now{% endif %}"><span class="d"></span> Drone is flying to you</li>
+			<li class="{% if order.step == 4 %}now{% endif %}"><span class="d"></span> Delivered!</li>
+		</ul>
+	</div>
+
+	<div class="col-lg-7">
+		{% include 'includes/drone_map.html' %}
+	</div>
+
+</div>
+<p class="sb-fs-hint">Press <b>Esc</b> or the button to exit full screen</p>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mt-3">
+	<small class="text-muted"><i class="fa fa-sync-alt mr-1"></i> This page updates by itself when the order status changes.</small>
+	{% if user.is_staff %}
+	<a href="{% url 'admin:orders_order_change' order.id %}" class="btn btn-soft btn-sm mt-2 mt-sm-0"><i class="fa fa-cog mr-1"></i> Change status (admin)</a>
+	{% endif %}
+</div>
+{% endif %}
+
+<div class="row mt-4">
+	<div class="col-lg-7 mb-4">
+		<div class="sb-box h-100">
+			<h5 class="sb-box-title"><i class="fa fa-utensils"></i> In this delivery</h5>
+			{% for item in order_products %}
+			<div class="sb-mini-item">
+				<div class="thumb"><img src="{{ item.product.image.url }}" alt="{{ item.product.product_name }}"></div>
+				<div class="info">
+					<b>{{ item.product.product_name }}</b>
+					<small>{% for variation in item.variations.all %}{% if variation.variation_category == 'color' %}Flavour{% else %}Portion{% endif %}: {{ variation.variation_value|capfirst }} &middot; {% endfor %}Qty {{ item.quantity }}</small>
+				</div>
+				<span class="price"><span class="taka">&#2547;</span>{{ item.sub_total|floatformat:"-2" }}</span>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+	<div class="col-lg-5 mb-4">
+		<div class="sb-box h-100">
+			<h5 class="sb-box-title"><i class="fa fa-receipt"></i> Order info</h5>
+			<dl class="sb-kv"><dt>Placed</dt><dd>{{ order.created_at|timezone:"Asia/Dhaka"|date:"d M Y, h:i A" }}</dd></dl>
+			{% if order.flying_at %}<dl class="sb-kv"><dt>Took off</dt><dd>{{ order.flying_at|timezone:"Asia/Dhaka"|date:"h:i A" }}</dd></dl>{% endif %}
+			{% if order.delivered_at %}<dl class="sb-kv"><dt>Delivered</dt><dd>{{ order.delivered_at|timezone:"Asia/Dhaka"|date:"h:i A" }}</dd></dl>{% endif %}
+			<dl class="sb-kv"><dt>Payment</dt><dd>{{ order.payment_method }}{% if order.is_paid %} &middot; <span class="sb-free">Paid</span>{% elif order.payment_method == 'bKash' or order.payment_method == 'Nagad' %} &middot; <span class="text-warning">Pending</span>{% endif %}</dd></dl>
+			{% if order.payment %}<dl class="sb-kv"><dt>Transaction ID</dt><dd><code>{{ order.payment.payment_id }}</code></dd></dl>{% endif %}
+			<dl class="sb-kv"><dt>Delivery fee</dt><dd><span class="taka">&#2547;</span>{{ order.delivery_charge|floatformat:2 }}</dd></dl>
+			<dl class="sb-kv"><dt>Total</dt><dd><b><span class="taka">&#2547;</span>{{ order.order_total|floatformat:2 }}</b></dd></dl>
+			<a href="{% url 'order_detail' order.order_number %}" class="btn btn-soft btn-block mt-3">Full order details</a>
+		</div>
+	</div>
+</div>
+
+</div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/skybite.js' %}" type="text/javascript"></script>
+{% endblock %}

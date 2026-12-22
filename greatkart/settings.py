@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 
-from django.conf.global_settings import STATIC_ROOT, AUTH_USER_MODEL
+from django.contrib.messages import constants as messages
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -43,7 +43,7 @@ INSTALLED_APPS = [
     'accounts',
     'store',
     'carts',
-
+    'orders',
 ]
 
 MIDDLEWARE = [
@@ -61,7 +61,7 @@ ROOT_URLCONF = 'greatkart.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': ['templates'],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -70,7 +70,6 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'category.context_processors.menu_links',
                 'carts.context_processors.counter',
-                
             ],
         },
     },
@@ -80,7 +79,6 @@ WSGI_APPLICATION = 'greatkart.wsgi.application'
 
 
 AUTH_USER_MODEL = 'accounts.Account'
-
 
 
 # Database
@@ -131,12 +129,19 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [
-    'greatkart/static',
+    BASE_DIR / 'greatkart' / 'static',
 ]
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+#
+# Development: emails are printed in the terminal (no real email is sent).
+# Django 6.1 does not allow MAILERS and the old EMAIL_* settings together,
+# so do NOT add EMAIL_BACKEND / EMAIL_HOST / EMAIL_HOST_PASSWORD etc. here.
 
 MAILERS = {
     'default': {
@@ -144,13 +149,9 @@ MAILERS = {
     },
 }
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
 
-
-from django.contrib.messages import constants as messages
+# Messages
 
 MESSAGE_TAGS = {
-    messages.ERROR: 'danger', 
-
+    messages.ERROR: 'danger',
 }

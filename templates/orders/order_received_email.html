@@ -1,0 +1,26 @@
+{% load tz %}{% autoescape off %}
+Hi {{ user.first_name }},
+
+Thank you for ordering from SkyBite - Autonomous Drone Food Delivery!
+
+Order number: {{ order.order_number }}
+Placed: {{ order.created_at|timezone:"Asia/Dhaka"|date:"d M Y, h:i A" }}
+
+Your food:
+{% for item in order_products %}- {{ item.product.product_name }} x {{ item.quantity }} = Tk {{ item.sub_total|floatformat:2 }}
+{% endfor %}
+Food:      Tk {{ order.sub_total|floatformat:2 }}
+VAT (2%):  Tk {{ order.tax|floatformat:2 }}
+Delivery:  Tk {{ order.delivery_charge|floatformat:2 }} (drone)
+Total:     Tk {{ order.order_total|floatformat:2 }}
+Payment:   {{ order.payment_method }}{% if order.is_paid %} (Paid){% endif %}{% if order.payment %}
+Txn ID:    {{ order.payment.payment_id }}{% endif %}
+
+Deliver to: {{ order.full_name }}, {{ order.full_address }}
+Drop point: {{ order.drop_point }}
+Phone: {{ order.phone }}
+
+You can watch the drone fly to you on the "Track your drone" page in your dashboard.
+
+- The SkyBite team
+{% endautoescape %}

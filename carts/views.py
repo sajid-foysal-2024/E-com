@@ -1,10 +1,11 @@
-from operator import index
+from decimal import Decimal
 
+from django.contrib import messages
 from django.core.exceptions import ObjectDoesNotExist
-from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 
 from carts.models import Cart, CartItem
+from orders.models import DELIVERY_CHARGE
 from store.models import Product, Variation
 
 
@@ -12,75 +13,68 @@ from store.models import Product, Variation
 def _cart_id(request):
     cart = request.session.session_key
     if not cart:
-        cart = request.session.create()
+        request.session.create()
+        cart = request.session.session_key
     return cart
 
 
-def cart_add(request,product_id):
-    product=Product.objects.get(id=product_id)
-    product_variation=[]
+def cart_add(request, product_id):
+    product = get_object_or_404(Product, id=product_id)    # get the product
+    if not product.is_available or product.stock <= 0:
+        messages.error(request, 'Sorry, this dish is currently sold out.')
+        return redirect(product.get_url())
+
+    product_variation = []
     if request.method == "POST":
-        for item in request.POST:
-            key =item
-            value = request.POST[key]
-
-
+        for key, value in request.POST.items():
             try:
-                variation =Variation.objects.get(product=product, variation_category__iexact=key,variation_value__iexact=value)
+                variation = Variation.objects.get(
+                    product=product,
+                    variation_category__iexact=key,
+                    variation_value__iexact=value,
+                )
                 product_variation.append(variation)
-            except:
+            except Variation.DoesNotExist:
                 pass
 
-
-
-    product = Product.objects.get(id=product_id)    # get the product
-
+    cart_id = _cart_id(request)
     try:
-        cart=Cart.objects.get(cart_id=_cart_id(request))    # get the cart using the cart_id present in the session
+        cart = Cart.objects.get(cart_id=cart_id)    # get the cart using the cart_id present in the session
     except Cart.DoesNotExist:
-        cart=Cart.objects.create(
-            cart_id=_cart_id(request)
-        )
-        cart.save()
-    is_cart_item_exits =CartItem.objects.filter(product=product,cart=cart).exists()
+        cart = Cart.objects.create(cart_id=cart_id)
+
+    current_var_ids = set(v.id for v in product_variation)
+    is_cart_item_exits = CartItem.objects.filter(product=product, cart=cart).exists()
     if is_cart_item_exits:
-        cart_item=CartItem.objects.filter(product=product,cart=cart)
-        # exiting_variation
-        #current veriation
-        #item_id
-        ex_var_list=[]
-        id =[]
+        cart_item = CartItem.objects.filter(product=product, cart=cart)
+        ex_var_list = []
+        id_list = []
         for item in cart_item:
-            existing_variation=item.variation.all()
-            ex_var_list.append(list(existing_variation))
-            id.append(item.id)
+            existing_variation_ids = set(v.id for v in item.variation.all())
+            ex_var_list.append(existing_variation_ids)
+            id_list.append(item.id)
 
-
-        if product_variation in ex_var_list:
-
-            # increase the cart item quantity
-            index = ex_var_list.index(product_variation)
-            item_id=id[index]
+        if current_var_ids in ex_var_list:
+            # increase the cart item quantity (guarded by available stock)
+            idx = ex_var_list.index(current_var_ids)
+            item_id = id_list[idx]
             item = CartItem.objects.get(product=product, id=item_id)
+            if item.quantity + 1 > product.stock:
+                messages.error(request, f'Sorry, only {product.stock} "{product.product_name}" available right now.')
+                return redirect('cart')
             item.quantity += 1
             item.save()
-
-
-
-
         else:
-            item=CartItem.objects.create(product=product,cart=cart,quantity=1)
-            if len(product_variation) > 0:
+            item = CartItem.objects.create(product=product, cart=cart, quantity=1)
+            if product_variation:
                 item.variation.add(*product_variation)
-
-
     else:
-        cart_item=CartItem.objects.create(
+        cart_item = CartItem.objects.create(
             product=product,
             quantity=1,
-            cart=cart
+            cart=cart,
         )
-        if len(product_variation) > 0:
+        if product_variation:
             cart_item.variation.clear()
             cart_item.variation.add(*product_variation)
         cart_item.save()
@@ -88,61 +82,58 @@ def cart_add(request,product_id):
     return redirect('cart')
 
 
-def remove_cart(request,product_id,cart_item_id):
-    cart = Cart.objects.get(cart_id=_cart_id(request))
-    product=get_object_or_404(Product,id=product_id)
+def remove_cart(request, product_id, cart_item_id):
+    product = get_object_or_404(Product, id=product_id)
     try:
-        cart_item = CartItem.objects.get(product=product, cart=cart,id=cart_item_id)
+        cart = Cart.objects.get(cart_id=_cart_id(request))
+        cart_item = CartItem.objects.get(product=product, cart=cart, id=cart_item_id)
         if cart_item.quantity > 1:
             cart_item.quantity -= 1
             cart_item.save()
-
         else:
             cart_item.delete()
-    except:
+    except (Cart.DoesNotExist, CartItem.DoesNotExist):
         pass
     return redirect('cart')
 
 
-
-
-
-
-def remove_cart_item(request,cart_id,cart_item_id):
-    cart = Cart.objects.get(cart_id=_cart_id(request))
-    product=get_object_or_404(Product,id=cart_id)
-    cart_item=CartItem.objects.get(product=product,cart=cart,id=cart_item_id)
-    cart_item.delete()
+def remove_cart_item(request, cart_id, cart_item_id):
+    product = get_object_or_404(Product, id=cart_id)
+    try:
+        cart = Cart.objects.get(cart_id=_cart_id(request))
+        cart_item = CartItem.objects.get(product=product, cart=cart, id=cart_item_id)
+        cart_item.delete()
+    except (Cart.DoesNotExist, CartItem.DoesNotExist):
+        pass
     return redirect('cart')
 
 
-
-def cart(request,total=0,quantity=0,cart_items=None):
+def cart(request, total=0, quantity=0, cart_items=None):
+    tax = Decimal('0.00')
+    delivery_charge = Decimal('0.00')
+    grand_total = Decimal('0.00')
     try:
-        tax=0
-        grand_total=0
-        cart=Cart.objects.get(cart_id=_cart_id(request))
-        cart_items=CartItem.objects.filter(cart=cart, is_active=True)
+        cart = Cart.objects.get(cart_id=_cart_id(request))
+        cart_items = CartItem.objects.filter(cart=cart, is_active=True)
         for cart_item in cart_items:
             total += (cart_item.product.price * cart_item.quantity)
             quantity += cart_item.quantity
 
-
-        tax = (2 * total) /100
-        grand_total = total + tax
+        if quantity > 0:
+            tax = (2 * total) / 100
+            delivery_charge = DELIVERY_CHARGE
+            grand_total = total + tax + delivery_charge
 
     except ObjectDoesNotExist:
         pass
 
-    context={
-        'total':total,
-        'quantity':quantity,
-        'cart_items':cart_items,
-        'tax':tax,
-        'grand_total':grand_total,
-
+    context = {
+        'total': total,
+        'quantity': quantity,
+        'cart_items': cart_items,
+        'tax': tax,
+        'delivery_charge': delivery_charge,
+        'grand_total': grand_total,
     }
 
-
-
-    return render(request,'store/cart.html',context)
+    return render(request, 'store/cart.html', context)

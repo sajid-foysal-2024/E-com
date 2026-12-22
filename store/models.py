@@ -1,7 +1,23 @@
 from django.db import models
+from django.db.models import Avg, Count
 from django.urls import reverse
 
+from accounts.models import Account
 from category.models import Category
+
+
+def _stars(value):
+    # turn a rating like 3.5 into ['full', 'full', 'full', 'half', 'empty']
+    # so the template can draw 5 star icons
+    stars = []
+    for i in range(1, 6):
+        if value >= i:
+            stars.append('full')
+        elif value >= i - 0.5:
+            stars.append('half')
+        else:
+            stars.append('empty')
+    return stars
 
 
 # Create your models here.
@@ -24,6 +40,24 @@ class Product(models.Model):
 
     def __str__(self):
         return self.product_name
+
+    # ----- reviews and ratings -----
+    def averageReview(self):
+        reviews = ReviewRating.objects.filter(product=self, status=True).aggregate(average=Avg('rating'))
+        avg = 0
+        if reviews['average'] is not None:
+            avg = round(float(reviews['average']), 1)
+        return avg
+
+    def countReview(self):
+        reviews = ReviewRating.objects.filter(product=self, status=True).aggregate(count=Count('id'))
+        return reviews['count']
+
+    def get_reviews(self):
+        return ReviewRating.objects.filter(product=self, status=True).order_by('-updated_at')
+
+    def stars(self):
+        return _stars(self.averageReview())
 
 
 class VariationManager(models.Manager):
@@ -50,5 +84,23 @@ class Variation(models.Model):
 
     def __str__(self):
         return self.variation_value
+
+
+class ReviewRating(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    user = models.ForeignKey(Account, on_delete=models.CASCADE)
+    subject = models.CharField(max_length=100, blank=True)
+    review = models.TextField(max_length=500, blank=True)
+    rating = models.FloatField()
+    ip = models.CharField(max_length=50, blank=True)
+    status = models.BooleanField(default=True)      # admin can hide a review
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def stars(self):
+        return _stars(self.rating)
+
+    def __str__(self):
+        return self.subject or f'{self.rating} stars'
 
 

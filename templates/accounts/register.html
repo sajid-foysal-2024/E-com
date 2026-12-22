@@ -1,64 +1,99 @@
 {% extends 'base.html' %}
 
+{% block title %}Create account | SkyBite{% endblock %}
 
 {% block content %}
 
-<section class="section-content padding-y">
+<section class="sb-auth">
+<div class="container">
 
     <!-- ============================ COMPONENT REGISTER   ================================= -->
-    <div class="card mx-auto" style="max-width:520px; margin-top:40px;">
-        <article class="card-body">
+    <div class="sb-auth-card mx-auto" style="max-width:1000px;">
+    <div class="row no-gutters">
+
+        <div class="col-lg-4 d-none d-lg-block">
+            <div class="sb-auth-side">
+                <div>
+                    <h3>Join SkyBite</h3>
+                    <p>Create a free account and get hot food flown to your door.</p>
+                    <ul>
+                        <li><i class="fa fa-utensils"></i> Order from the full menu</li>
+                        <li>{% include 'includes/drone_icon.html' %} Fast drone delivery (&#2547;60 flat)</li>
+                        <li><i class="fa fa-location-arrow"></i> Live drone tracking</li>
+                        <li><i class="fa fa-envelope"></i> Activate with one email click</li>
+                    </ul>
+                </div>
+                <small>SkyBite &middot; Autonomous Drone Food Delivery</small>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+        <article class="sb-auth-form">
             {% include 'includes/alerts.html' %}
-            <header class="mb-4"><h4 class="card-title">Sign up</h4></header>
+            <header class="mb-4">
+                <h4>Create your account</h4>
+                <p class="text-muted mb-0">After signing up, check your email to activate the account.</p>
+            </header>
+
+            {% if form.non_field_errors %}
+            <div class="sb-form-errors">{{ form.non_field_errors }}</div>
+            {% endif %}
+
             <form action="{% url 'register' %}" method="POST">
                 {% csrf_token %}
 
 
                 <div class="form-row">
-                    <div class="col form-group">
+                    <div class="col-md-6 form-group">
                         <label>First name</label>
                         {{ form.first_name }}
+                        {{ form.first_name.errors }}
                     </div> <!-- form-group end.// -->
-                    <div class="col form-group">
+                    <div class="col-md-6 form-group">
                         <label>Last name</label>
                         {{ form.last_name }}
+                        {{ form.last_name.errors }}
                     </div> <!-- form-group end.// -->
                 </div> <!-- form-row end.// -->
 
 
                 <div class="form-row">
                     <div class="form-group col-md-6">
-                        <label>Email Address</label>
+                        <label>Email address</label>
                         {{form.email}}
+                        {{ form.email.errors }}
                     </div> <!-- form-group end.// -->
                     <div class="form-group col-md-6">
-                        <label>Phone Number</label>
+                        <label>Phone number</label>
                         {{form.phone_number}}
+                        {{ form.phone_number.errors }}
                     </div> <!-- form-group end.// -->
                 </div> <!-- form-row.// -->
                 <div class="form-row">
                     <div class="form-group col-md-6">
                         <label>Create password</label>
                         {{ form.password }}
+                        {{ form.password.errors }}
                     </div> <!-- form-group end.// -->
                     <div class="form-group col-md-6">
                         <label>Repeat password</label>
                         {{form.confirm_password}}
+                        {{ form.confirm_password.errors }}
                     </div> <!-- form-group end.// -->
                 </div>
-                <div class="form-group">
-                    <button type="submit" class="btn btn-primary btn-block"> Register</button>
+                <div class="form-group mt-2">
+                    <button type="submit" class="btn btn-primary btn-block btn-lg"> Create account</button>
                 </div> <!-- form-group// -->
-                {{ form.errors }}
-                {{ form.non_field_errors }}
             </form>
-        </article><!-- card-body.// -->
-    </div> <!-- card .// -->
-    <p class="text-center mt-4">Have an account? <a href="{% url 'login' %}">Log In</a></p>
-    <br><br>
+            <p class="text-center mt-4 mb-0">Already have an account? <a href="{% url 'login' %}" class="font-weight-bold">Log in</a></p>
+        </article><!-- sb-auth-form.// -->
+        </div>
+
+    </div>
+    </div> <!-- sb-auth-card .// -->
     <!-- ============================ COMPONENT REGISTER  END.// ================================= -->
 
-
+</div>
 </section>
 
 {% endblock %}

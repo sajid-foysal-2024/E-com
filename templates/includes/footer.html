@@ -1,22 +1,40 @@
-<!-- ========================= FOOTER ========================= -->
-<footer class="section-footer border-top">
-	<div class="container">
-		<section class="footer-bottom border-top row">
-			<div class="col-md-2">
-				<p class="text-muted"> &copy 2019 Company name </p>
-			</div>
-			<div class="col-md-8 text-md-center">
-				<span  class="px-2">info@pixsellz.io</span>
-				<span  class="px-2">+879-332-9375</span>
-				<span  class="px-2">Street name 123, Avanue abc</span>
-			</div>
-			<div class="col-md-2 text-md-right text-muted">
-				<i class="fab fa-lg fa-cc-visa"></i>
-				<i class="fab fa-lg fa-cc-paypal"></i>
-				<i class="fab fa-lg fa-cc-mastercard"></i>
-			</div>
-		</section>
-	</div><!-- //container -->
+<!-- ========================= FOOTER (POSEIFY CENTERED DARK) ========================= -->
+<footer class="container-fluid sb-footer text-light py-5">
+	<div class="container text-center py-4">
+		<a href="{% url 'home' %}" class="d-inline-block mb-3">
+			<h1 class="display-4 mb-0 sb-footer-brand text-uppercase">{% include 'includes/drone_icon.html' with icon_class='text-primary mr-2' %}SkyBite</h1>
+		</a>
+
+		<ul class="sb-footer-links mb-4">
+			<li><a href="{% url 'home' %}">Home</a></li>
+			<li><a href="{% url 'store' %}">Menu</a></li>
+			<li><a href="{% url 'home' %}#about">About</a></li>
+			<li><a href="{% url 'home' %}#how-it-works">How It Works</a></li>
+			<li><a href="{% url 'home' %}#live-tracking">Live Tracking</a></li>
+			{% if user.id is None %}
+			<li><a href="{% url 'login' %}">Sign In</a></li>
+			<li><a href="{% url 'register' %}">Register</a></li>
+			{% else %}
+			<li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+			<li><a href="{% url 'my_orders' %}">My Orders</a></li>
+			{% endif %}
+			<li><a href="{% url 'cart' %}">Your Cart</a></li>
+		</ul>
+
+		<div class="d-flex justify-content-center mb-4">
+			<a class="btn btn-lg-square btn-outline-primary border-2 m-1" href="{% url 'store' %}" title="Menu" aria-label="Menu"><i class="fa fa-utensils"></i></a>
+			<a class="btn btn-lg-square btn-outline-primary border-2 m-1" href="{% url 'home' %}#live-tracking" title="Live Tracking" aria-label="Live Tracking"><i class="fa fa-location-arrow"></i></a>
+			<a class="btn btn-lg-square btn-outline-primary border-2 m-1" href="{% url 'cart' %}" title="Cart" aria-label="Cart"><i class="fa fa-shopping-bag"></i></a>
+			<a class="btn btn-lg-square btn-outline-primary border-2 m-1" href="{% if user.id is None %}{% url 'login' %}{% else %}{% url 'dashboard' %}{% endif %}" title="Account" aria-label="Account"><i class="fa fa-user"></i></a>
+		</div>
+
+		<p class="sb-footer-meta mb-2">
+			<i class="fa fa-map-marker-alt text-primary mr-1"></i> Mohammadpur, Dhaka, Bangladesh &nbsp;&middot;&nbsp;
+			<i class="fa fa-envelope text-primary mr-1"></i> support@skybite.demo &nbsp;&middot;&nbsp;
+			<i class="fa fa-clock text-primary mr-1"></i> Hub Open 10 AM &ndash; 10 PM
+		</p>
+		<p class="mb-1">&copy; 2026 <a class="border-bottom sb-footer-strong" href="{% url 'home' %}">SkyBite</a> &middot; Autonomous Drone Delivery System. All Rights Reserved.</p>
+		<p class="mb-0 small text-muted">Final year project &middot; Dept. of CSE, ShEC &middot; Md. Sajid Foysal &amp; Md. Nahid Al Omar Akash &middot; Inspired by <a class="border-bottom" href="https://htmlcodex.com" target="_blank" rel="noopener">HTML Codex</a>.</p>
+	</div>
 </footer>
 <!-- ========================= FOOTER END // ========================= -->
-

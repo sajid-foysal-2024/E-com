@@ -1,54 +1,559 @@
-
-
 {% extends 'base.html' %}
-{% load static%}
+{% load static %}
 
 {% block content %}
 
-<!-- ========================= SECTION MAIN ========================= -->
-<section class="section-intro padding-y-sm">
-<div class="container">
+<!-- ========================= 1. CLEAN FULL-BLEED FOOD HERO CAROUSEL ========================= -->
+<section class="container-fluid p-0">
+	<div id="header-carousel" class="carousel slide carousel-fade" data-ride="carousel" data-interval="5500">
+		<ol class="carousel-indicators">
+			<li data-target="#header-carousel" data-slide-to="0" class="active"></li>
+			<li data-target="#header-carousel" data-slide-to="1"></li>
+			<li data-target="#header-carousel" data-slide-to="2"></li>
+			<li data-target="#header-carousel" data-slide-to="3"></li>
+		</ol>
 
-<div class="intro-banner-wrap">
-	<img src="{% static 'images/banners/1.jpg' %}" class="img-fluid rounded">
-</div>
+		<div class="carousel-inner">
+			<div class="carousel-item active">
+				<img class="d-block w-100 sb-carousel-img" src="{% static 'images/hero/hero-biryani.jpg' %}" alt="Old Dhaka Kacchi Biryani">
+				<div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+					<div class="title mx-3 mx-md-5 px-md-4">
+						<div class="title-center">
+							<h5>Autonomous Drone Delivery</h5>
+							<h1 class="display-1">SkyBite</h1>
+						</div>
+					</div>
+					<p class="sb-hero-lead mb-4">Authentic Bangladeshi &amp; Western dishes flown hot straight to your drop point.</p>
+					<div class="d-flex flex-wrap justify-content-center">
+						<a href="{% url 'store' %}" class="btn btn-primary py-3 px-5 m-2">Order Now</a>
+						<a href="#live-tracking" class="btn btn-outline-light border-2 py-3 px-5 m-2">Track Drone</a>
+					</div>
+				</div>
+			</div>
 
-</div> <!-- container //  -->
-</section>
-<!-- ========================= SECTION MAIN END// ========================= -->
+			<div class="carousel-item">
+				<img class="d-block w-100 sb-carousel-img" src="{% static 'images/hero/hero-pizza.jpg' %}" alt="Wood-Fired Margherita Pizza">
+				<div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+					<div class="title mx-3 mx-md-5 px-md-4">
+						<div class="title-center">
+							<h5>Wood-Fired &amp; Oven Fresh</h5>
+							<h1 class="display-1">From The Sky</h1>
+						</div>
+					</div>
+					<p class="sb-hero-lead mb-4">Hand-stretched sourdough pizza &amp; creamy Alfredo pasta delivered contactless.</p>
+					<div class="d-flex flex-wrap justify-content-center">
+						<a href="{% url 'products_by_category' 'western-pizza' %}" class="btn btn-primary py-3 px-5 m-2">Order Pizza</a>
+						<a href="{% url 'store' %}" class="btn btn-outline-light border-2 py-3 px-5 m-2">Full Menu</a>
+					</div>
+				</div>
+			</div>
 
-<!-- ========================= SECTION  ========================= -->
-<section class="section-name padding-y-sm">
-<div class="container">
+			<div class="carousel-item">
+				<img class="d-block w-100 sb-carousel-img" src="{% static 'images/hero/hero-burger.jpg' %}" alt="Classic Double Smash Burger">
+				<div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+					<div class="title mx-3 mx-md-5 px-md-4">
+						<div class="title-center">
+							<h5>Bangladeshi &amp; Western</h5>
+							<h1 class="display-1">Hot &amp; Fast</h1>
+						</div>
+					</div>
+					<p class="sb-hero-lead mb-4">From juicy double smash burgers to Kacchi Biryani &mdash; zero road traffic.</p>
+					<div class="d-flex flex-wrap justify-content-center">
+						<a href="{% url 'products_by_category' 'western-burgers' %}" class="btn btn-primary py-3 px-5 m-2">Order Burgers</a>
+						<a href="{% url 'products_by_category' 'bangladeshi-biryani-rice' %}" class="btn btn-outline-light border-2 py-3 px-5 m-2">Deshi Specials</a>
+					</div>
+				</div>
+			</div>
 
-<header class="section-heading">
-	<a href="{% url 'store' %}" class="btn btn-outline-primary float-right">See all</a>
-	<h3 class="section-title">Popular products</h3>
-</header><!-- sect-heading -->
-
-
-<div class="row">
-	{% for product in products %}
-	<div class="col-md-3">
-		<div class="card card-product-grid">
-			<a href="{{ product.get_url }}" class="img-wrap"> <img src="{{ product.image.url }}" alt="{{ product.product_name }}"> </a>
-			<figcaption class="info-wrap">
-				<a href="{{ product.get_url }}" class="title">{{ product.product_name }}</a>
-				<div class="price mt-1">${{ product.price }}</div> <!-- price-wrap.// -->
-			</figcaption>
+			<div class="carousel-item">
+				<img class="d-block w-100 sb-carousel-img" src="{% static 'images/hero/hero-kebab.jpg' %}" alt="Beef Seekh Kebab and Naan">
+				<div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+					<div class="title mx-3 mx-md-5 px-md-4">
+						<div class="title-center">
+							<h5>Zero Traffic &middot; Contactless</h5>
+							<h1 class="display-1">Live Tracked</h1>
+						</div>
+					</div>
+					<p class="sb-hero-lead mb-4">Watch your order fly from packed to delivered in real time on our tracking map.</p>
+					<div class="d-flex flex-wrap justify-content-center">
+						<a href="#live-tracking" class="btn btn-primary py-3 px-5 m-2">Live Drone Map</a>
+						<a href="{% url 'store' %}" class="btn btn-outline-light border-2 py-3 px-5 m-2">Order Now</a>
+					</div>
+				</div>
+			</div>
 		</div>
-	</div> <!-- col.// -->
-	{% endfor %}
-</div> <!-- row.// -->
 
-</div><!-- container // -->
+		<a class="carousel-control-prev sb-carousel-arrow" href="#header-carousel" role="button" data-slide="prev" aria-label="Previous slide">
+			<span class="sb-arrow-circle"><i class="fa fa-chevron-left"></i></span>
+		</a>
+		<a class="carousel-control-next sb-carousel-arrow" href="#header-carousel" role="button" data-slide="next" aria-label="Next slide">
+			<span class="sb-arrow-circle"><i class="fa fa-chevron-right"></i></span>
+		</a>
+	</div>
 </section>
-<!-- ========================= SECTION  END// ========================= -->
-
-</body>
-</html>
+<!-- ========================= HERO CAROUSEL END // ========================= -->
 
 
+<!-- ========================= 2. CLEAN PANORAMIC PROMO BANNERS ========================= -->
+<section class="container-fluid sb-bg-dark py-5" id="offers">
+	<div class="container py-3">
+		<div class="text-center mb-4">
+			<div class="title">
+				<div class="title-center">
+					<h5>Special Highlights</h5>
+					<h1>SkyBite Spotlights</h1>
+				</div>
+			</div>
+		</div>
+
+		<a href="{% url 'store' %}" class="sb-promo-banner mb-4">
+			<img src="{% static 'images/banners/skybite-banner-2.jpg' %}" alt="SkyBite Order Enjoy Repeat">
+		</a>
+
+		<div class="row">
+			<div class="col-md-6 mb-4 mb-md-0">
+				<a href="{% url 'products_by_category' 'bangladeshi-biryani-rice' %}" class="sb-promo-banner">
+					<img src="{% static 'images/banners/skybite-banner-3.jpg' %}" alt="Bangladeshi food delivery specials">
+				</a>
+			</div>
+			<div class="col-md-6">
+				<a href="{% url 'products_by_category' 'western-burgers' %}" class="sb-promo-banner">
+					<img src="{% static 'images/banners/skybite-banner-1.jpg' %}" alt="Western burgers, pizza and drone delivery">
+				</a>
+			</div>
+		</div>
+	</div>
+</section>
+<!-- ========================= PROMO BANNERS END // ========================= -->
 
 
+<!-- ========================= 2. ABOUT + SPECS (POSEIFY bg-secondary) ========================= -->
+<section class="container-fluid sb-bg-secondary" id="about">
+	<div class="container py-5">
+		<div class="row align-items-center py-3">
+			<div class="col-lg-7 mb-5 mb-lg-0 pr-lg-5">
+				<div class="title">
+					<div class="title-left">
+						<h5>History &amp; Mission</h5>
+						<h1>About SkyBite</h1>
+					</div>
+				</div>
+				<p class="mb-4 sb-copy">SkyBite is the web platform of our final year CSE project, <strong>Autonomous Drone Delivery System</strong> (CSE-4114, Group 02, ShEC, University of Dhaka). Small electric quadcopters skip road traffic and fly sealed parcels straight to your drop point with real-time monitoring.</p>
+				<ul class="list-group list-group-flush mb-4 sb-check-list">
+					<li class="list-group-item pl-0">
+						<i class="fa fa-check-circle text-primary mr-2"></i> Up to 500 g sealed food parcel per flight on our F450 quadcopter.
+					</li>
+					<li class="list-group-item pl-0">
+						<i class="fa fa-check-circle text-primary mr-2"></i> 100% contactless drop release straight to your selected drop point.
+					</li>
+					<li class="list-group-item pl-0">
+						<i class="fa fa-check-circle text-primary mr-2"></i> Live order status &amp; flight telemetry tracking dashboard.
+					</li>
+				</ul>
+				<div class="row">
+					<div class="col-sm-6 mb-3 mb-sm-0">
+						<a href="{% url 'store' %}" class="btn btn-outline-primary border-2 py-3 btn-block">Browse Menu</a>
+					</div>
+					<div class="col-sm-6">
+						<a href="#live-tracking" class="btn btn-primary py-3 btn-block">Track A Drone</a>
+					</div>
+				</div>
+			</div>
+			<div class="col-lg-5">
+				<div class="sb-spec">
+					<div class="sb-mini-drone mb-3">
+						<svg viewBox="0 0 360 150" role="img" aria-label="F450 quadcopter diagram">
+							<g class="sb-drone">
+								<ellipse class="sb-prop" cx="85" cy="40" rx="46" ry="4" fill="var(--sb-heading, #FFFFFF)" opacity=".6"/>
+								<ellipse class="sb-prop" cx="275" cy="40" rx="46" ry="4" fill="var(--sb-heading, #FFFFFF)" opacity=".6"/>
+								<rect x="78" y="42" width="14" height="14" rx="4" fill="var(--sb-body-strong, #3A3A3A)"/>
+								<rect x="268" y="42" width="14" height="14" rx="4" fill="var(--sb-body-strong, #3A3A3A)"/>
+								<rect x="80" y="54" width="200" height="8" rx="4" fill="var(--sb-body, #3A3A3A)"/>
+								<rect x="136" y="46" width="88" height="34" rx="14" fill="var(--sb-track-bg, #11141B)" stroke="var(--bs-primary, #F97316)" stroke-width="2"/>
+								<circle cx="180" cy="63" r="4" fill="#16A34A"/>
+								<path d="M180 80 V106" stroke="var(--sb-body, #9CA3AF)" stroke-width="2" stroke-dasharray="4 3"/>
+								<rect x="150" y="106" width="60" height="36" rx="8" fill="var(--bs-primary, #F97316)"/>
+								<rect x="150" y="106" width="60" height="10" rx="5" fill="var(--sb-accent-dark, #EA580C)"/>
+							</g>
+						</svg>
+					</div>
+					<h5 class="mb-3">{% include 'includes/drone_icon.html' with icon_class='text-primary mr-2' %}F450 Drone Specs</h5>
+					<dl><dt>Frame</dt><dd>F450 quadcopter, X configuration</dd></dl>
+					<dl><dt>Motors</dt><dd>4 &times; A2212 1400 KV brushless</dd></dl>
+					<dl><dt>Propellers</dt><dd>8045 (2 CW + 2 CCW)</dd></dl>
+					<dl><dt>Battery</dt><dd>3S 11.1 V 2200 mAh LiPo</dd></dl>
+					<dl><dt>Flight controller</dt><dd>Arduino Uno + MPU-6050 IMU</dd></dl>
+					<dl><dt>Radio</dt><dd>FlySky FS-i6X / FS-iA10B</dd></dl>
+					<dl><dt>Payload</dt><dd>300 &ndash; 500 g food parcel</dd></dl>
+					<dl><dt>Weight (no payload)</dt><dd>&asymp; 1.1 kg</dd></dl>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+<!-- ========================= ABOUT END // ========================= -->
+
+
+<!-- ========================= 3. POSEIFY SERVICES (HOW IT WORKS) ========================= -->
+<section class="container-fluid sb-bg-dark py-5" id="how-it-works">
+	<div class="container py-5">
+		<div class="text-center">
+			<div class="title">
+				<div class="title-center">
+					<h5>Services &amp; Process</h5>
+					<h1>How We Deliver</h1>
+				</div>
+			</div>
+		</div>
+
+		<div class="service-item service-item-left">
+			<div class="row no-gutters align-items-center">
+				<div class="col-md-5 text-center">
+					<div class="service-img p-5">
+						<div class="sb-service-circle">
+							<i class="fa fa-utensils"></i>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-7">
+					<div class="service-text px-4 px-md-0 pr-md-5 py-4 py-md-5">
+						<h3 class="text-uppercase">01. Choose Your Item</h3>
+						<p class="mb-4">Browse the full catalog by category or search keyword, pick your preferred flavour or portion option, and add your order straight to the cart.</p>
+						<a class="btn btn-outline-primary border-2 px-4" href="{% url 'store' %}">Browse Menu <i class="fa fa-arrow-right ml-1"></i></a>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="service-item service-item-right">
+			<div class="row no-gutters align-items-center">
+				<div class="col-md-5 order-md-1 text-center">
+					<div class="service-img p-5">
+						<div class="sb-service-circle">
+							<i class="fa fa-box-open"></i>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-7">
+					<div class="service-text px-4 px-md-0 pl-md-5 py-4 py-md-5 text-md-right">
+						<h3 class="text-uppercase">02. Sealed &amp; Loaded</h3>
+						<p class="mb-4">Once confirmed, our hub packs your items into a lightweight, sealed thermal parcel (up to 500 g) and locks it safely underneath the F450 quadcopter.</p>
+						<a class="btn btn-outline-primary border-2 px-4" href="#about">View Specs <i class="fa fa-arrow-right ml-1"></i></a>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="service-item service-item-left">
+			<div class="row no-gutters align-items-center">
+				<div class="col-md-5 text-center">
+					<div class="service-img p-5">
+						<div class="sb-service-circle">
+							{% include 'includes/drone_icon.html' %}
+						</div>
+					</div>
+				</div>
+				<div class="col-md-7">
+					<div class="service-text px-4 px-md-0 pr-md-5 py-4 py-md-5">
+						<h3 class="text-uppercase">03. Autonomous Flight</h3>
+						<p class="mb-4">Four brushless electric motors lift the drone above congested city streets on a planned aerial route with real-time altitude, speed, and battery telemetry.</p>
+						<a class="btn btn-outline-primary border-2 px-4" href="#live-tracking">Live Tracking <i class="fa fa-arrow-right ml-1"></i></a>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="service-item service-item-right">
+			<div class="row no-gutters align-items-center">
+				<div class="col-md-5 order-md-1 text-center">
+					<div class="service-img p-5">
+						<div class="sb-service-circle">
+							<i class="fa fa-map-marker-alt"></i>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-7">
+					<div class="service-text px-4 px-md-0 pl-md-5 py-4 py-md-5 text-md-right">
+						<h3 class="text-uppercase">04. Contactless Drop</h3>
+						<p class="mb-4">No handover required. The quadcopter descends smoothly at your designated drop point, releases the parcel safely, and returns to the SkyBite hub.</p>
+						<a class="btn btn-outline-primary border-2 px-4" href="{% url 'store' %}">Order Now <i class="fa fa-arrow-right ml-1"></i></a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+<!-- ========================= SERVICES END // ========================= -->
+
+
+<!-- ========================= 4. POSEIFY SEARCH BANNER ========================= -->
+<section class="container-fluid py-5 sb-bg-secondary">
+	<div class="container py-5">
+		<div class="row justify-content-center">
+			<div class="col-lg-8 text-center">
+				<div class="title">
+					<div class="title-center">
+						<h5>Quick Search</h5>
+						<h1>Find Your Favourite Item</h1>
+					</div>
+				</div>
+				<p class="sb-hero-lead mx-auto mb-4">Search our live catalog by item name or description, or jump straight into any category below.</p>
+				<form action="{% url 'search' %}" method="GET" class="sb-banner-search mx-auto mb-4">
+					<input class="form-control border-0 rounded-pill w-100" type="text" name="keyword" placeholder="Search items..." required aria-label="Search items">
+					<button type="submit" class="btn btn-primary">Search</button>
+				</form>
+
+				{% if links %}
+				<div class="sb-cats justify-content-center mt-4">
+					{% for category in links %}
+					<a href="{{ category.get_url }}" class="sb-cat">
+						<span class="sb-cat-img">
+							{% if category.cat_image %}<img src="{{ category.cat_image.url }}" alt="{{ category.category_name }}">{% else %}<i class="fa fa-utensils"></i>{% endif %}
+						</span>
+						{{ category.category_name }}
+					</a>
+					{% endfor %}
+				</div>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+</section>
+<!-- ========================= SEARCH BANNER END // ========================= -->
+
+
+<!-- ========================= 5. POSEIFY SPLIT-CURTAIN MENU SHOWCASE ========================= -->
+<section class="container-fluid py-5 sb-bg-dark">
+	<div class="container py-5">
+		<div class="text-center">
+			<div class="title">
+				<div class="title-center">
+					<h5>Our Menu</h5>
+					<h1>Featured Items</h1>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			{% for product in products|slice:":8" %}
+			<div class="col-lg-3 col-md-6 mb-4">
+				<div class="team-item">
+					<div class="team-body">
+						<div class="team-before">
+							<span>Category</span>
+							<span>Price</span>
+							<span>Delivery</span>
+							<span>Status</span>
+						</div>
+						<img class="img-fluid sb-showcase-img" src="{{ product.image.url }}" alt="{{ product.product_name }}" loading="lazy">
+						<div class="team-after">
+							<span>{{ product.category.category_name }}</span>
+							<span><span class="taka">&#2547;</span>{{ product.price|floatformat:"-2" }}</span>
+							<span>Drone</span>
+							<span>{% if product.stock <= 0 %}Sold out{% else %}Available{% endif %}</span>
+						</div>
+					</div>
+					<a class="team-name" href="{{ product.get_url }}">
+						<h6 class="text-uppercase mb-0 text-white text-truncate px-2">{{ product.product_name }}</h6>
+						<span class="sb-team-price"><span class="taka">&#2547;</span>{{ product.price|floatformat:"-2" }}</span>
+					</a>
+				</div>
+			</div>
+			{% empty %}
+			<div class="col-12">
+				<div class="sb-empty">
+					<div class="ic"><i class="fa fa-utensils"></i></div>
+					<h5>The kitchen is getting ready</h5>
+					<p class="text-muted mb-0">No items yet. Add items from the admin panel.</p>
+				</div>
+			</div>
+			{% endfor %}
+		</div>
+
+		<div class="text-center mt-4">
+			<a href="{% url 'store' %}" class="btn btn-outline-primary border-2 py-3 px-5">Explore Full Menu <i class="fa fa-arrow-right ml-1"></i></a>
+		</div>
+	</div>
+</section>
+<!-- ========================= MENU SHOWCASE END // ========================= -->
+
+
+<!-- ========================= 6. LIVE DRONE TRACKING (DEMO) ========================= -->
+<section class="container-fluid py-5 sb-bg-secondary" id="live-tracking">
+	<div class="container py-5">
+		<div class="text-center mb-4">
+			<div class="title">
+				<div class="title-center">
+					<h5>Real-Time Monitoring &middot; Demo</h5>
+					<h1>Watch Your Drone Fly</h1>
+				</div>
+			</div>
+		</div>
+
+		<div class="sb-track" id="sbTrack">
+			<div class="row align-items-center">
+				<div class="col-lg-5 mb-4 mb-lg-0">
+					<h4 class="mb-2">Simulated Flight Telemetry</h4>
+					<p class="sb-sub">This preview simulates a delivery flight. On a live order, telemetry updates automatically every 8 seconds from the server.</p>
+
+					<div class="sb-telemetry">
+						<div class="sb-tel"><div class="k">Altitude</div><div class="v"><span id="tel-alt">0</span> m</div></div>
+						<div class="sb-tel"><div class="k">Speed</div><div class="v"><span id="tel-speed">0</span> km/h</div></div>
+						<div class="sb-tel"><div class="k">Battery</div><div class="v"><span id="tel-bat">100</span>%</div></div>
+						<div class="sb-tel"><div class="k">Arriving in</div><div class="v" id="tel-eta">6:00</div></div>
+					</div>
+
+					<div class="sb-progress mb-3"><span id="tel-progress"></span></div>
+
+					<ul class="sb-status p-0 m-0" id="tel-status">
+						<li class="done"><span class="d"></span> Order confirmed &amp; packed</li>
+						<li><span class="d"></span> Taking off from kitchen</li>
+						<li><span class="d"></span> Flying to your location</li>
+						<li><span class="d"></span> Descending at drop point</li>
+						<li><span class="d"></span> Delivered!</li>
+					</ul>
+				</div>
+
+				<div class="col-lg-7">
+					{% include 'includes/drone_map.html' %}
+				</div>
+			</div>
+			<p class="sb-fs-hint">Press <b>Esc</b> or the button to exit full screen</p>
+		</div>
+	</div>
+</section>
+<!-- ========================= LIVE TRACKING END // ========================= -->
+
+
+<!-- ========================= 7. PROJECT TEAM (POSEIFY SPLIT CURTAINS) ========================= -->
+<section class="container-fluid py-5 sb-bg-dark" id="team">
+	<div class="container py-5">
+		<div class="text-center">
+			<div class="title">
+				<div class="title-center">
+					<h5>CSE-4114 &middot; Group 02</h5>
+					<h1>Meet Our Team</h1>
+				</div>
+			</div>
+		</div>
+
+		<div class="row justify-content-center">
+			<div class="col-lg-4 col-md-6 mb-4">
+				<div class="team-item">
+					<div class="team-body sb-team-mono-wrap">
+						<div class="team-before">
+							<span>Role</span>
+							<span>Course</span>
+							<span>Dept</span>
+							<span>Inst</span>
+						</div>
+						<div class="sb-team-mono"><span>SF</span></div>
+						<div class="team-after">
+							<span>Member</span>
+							<span>CSE-4114</span>
+							<span>CSE</span>
+							<span>ShEC, DU</span>
+						</div>
+					</div>
+					<div class="team-name">
+						<h6 class="text-uppercase mb-0 text-white">Md. Sajid Foysal</h6>
+						<span class="sb-team-price">Team Member</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-lg-4 col-md-6 mb-4">
+				<div class="team-item">
+					<div class="team-body sb-team-mono-wrap">
+						<div class="team-before">
+							<span>Role</span>
+							<span>Course</span>
+							<span>Dept</span>
+							<span>Inst</span>
+						</div>
+						<div class="sb-team-mono"><span>NA</span></div>
+						<div class="team-after">
+							<span>Member</span>
+							<span>CSE-4114</span>
+							<span>CSE</span>
+							<span>ShEC, DU</span>
+						</div>
+					</div>
+					<div class="team-name">
+						<h6 class="text-uppercase mb-0 text-white">Md. Nahid Al Omar Akash</h6>
+						<span class="sb-team-price">Team Member</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-lg-4 col-md-6 mb-4">
+				<div class="team-item">
+					<div class="team-body sb-team-mono-wrap">
+						<div class="team-before">
+							<span>Role</span>
+							<span>Title</span>
+							<span>Dept</span>
+							<span>Inst</span>
+						</div>
+						<div class="sb-team-mono"><span>MA</span></div>
+						<div class="team-after">
+							<span>Supervisor</span>
+							<span>Lecturer</span>
+							<span>CSE</span>
+							<span>ShEC, DU</span>
+						</div>
+					</div>
+					<div class="team-name">
+						<h6 class="text-uppercase mb-0 text-white">Mirza Yeamin Ashraf</h6>
+						<span class="sb-team-price">Supervisor</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+<!-- ========================= TEAM END // ========================= -->
+
+
+<!-- ========================= 8. CUSTOMER REVIEWS (POSEIFY CENTERED) ========================= -->
+<section class="container-fluid py-5 sb-bg-secondary" id="reviews">
+	<div class="container py-5">
+		<div class="text-center">
+			<div class="title">
+				<div class="title-center">
+					<h5>Reviews</h5>
+					<h1>What Customers Say</h1>
+				</div>
+			</div>
+		</div>
+
+		<div class="sb-testimonial-box text-center">
+			<div class="row justify-content-center">
+				{% for product in products %}
+					{% for review in product.get_reviews|slice:":1" %}
+					<div class="col-12 mb-4">
+						<div class="sb-testimonial-card">
+							<div class="sb-rating justify-content-center mb-3">
+								{% for star in review.stars %}<i class="{% if star == 'empty' %}far fa-star{% elif star == 'half' %}fas fa-star-half-alt{% else %}fas fa-star{% endif %}"></i>{% endfor %}
+							</div>
+							{% if review.review %}<p class="sb-hero-lead mb-3">&ldquo;{{ review.review }}&rdquo;</p>{% endif %}
+							<h5 class="text-uppercase mb-1">{{ review.user.first_name }}</h5>
+							<a href="{{ product.get_url }}" class="text-primary small">{{ product.product_name }}</a>
+						</div>
+					</div>
+					{% endfor %}
+				{% endfor %}
+			</div>
+
+			<p class="mb-4">Only verified reviews submitted by customers who ordered an item appear here. Place an order and share your experience after delivery.</p>
+			<a href="{% url 'store' %}" class="btn btn-outline-primary border-2 py-2 px-4">Order &amp; Review</a>
+		</div>
+	</div>
+</section>
+<!-- ========================= REVIEWS END // ========================= -->
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/skybite.js' %}" type="text/javascript"></script>
 {% endblock %}

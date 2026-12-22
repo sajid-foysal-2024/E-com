@@ -1,0 +1,47 @@
+{# Drone tracking map (used on the home page demo and on the "Track your drone" page). #}
+{# skybite.js moves #sbDrone along #sbRoute. #}
+<div class="sb-map">
+	<!-- full screen button (handled in skybite.js) -->
+	<button type="button" class="sb-fs-btn" id="sbFsBtn" aria-label="Show tracking in full screen">
+		<i class="fa fa-expand"></i> <span>Full screen</span>
+	</button>
+	<svg viewBox="0 0 600 380" role="img" aria-label="Map showing the drone flying from the kitchen to the customer">
+		<rect width="600" height="380" fill="var(--sb-map-bg, #121212)"/>
+		<!-- park + lake -->
+		<rect x="250" y="200" width="110" height="70" rx="10" fill="var(--sb-map-park, #112B22)"/>
+		<path d="M0 330 C120 300 200 360 320 340 S520 300 600 320 V380 H0z" fill="var(--sb-map-lake, #10202C)"/>
+		<!-- streets -->
+		<g stroke="var(--sb-map-road, #1F1F1F)" stroke-width="12">
+			<path d="M0 70 H600 M0 175 H600 M0 285 H600"/>
+			<path d="M90 0 V380 M230 0 V380 M380 0 V380 M515 0 V380"/>
+		</g>
+		<g stroke="var(--sb-map-road-sm, #181818)" stroke-width="5">
+			<path d="M0 120 H600 M0 230 H600 M160 0 V380 M305 0 V380 M450 0 V380"/>
+		</g>
+		<!-- planned route -->
+		<path id="sbRoute" d="M110 300 C190 270 210 170 300 150 S440 120 495 85" fill="none" stroke="var(--sb-map-route, #FDBA74)" stroke-width="3" stroke-dasharray="8 8" opacity=".65"/>
+		<path id="sbRouteDone" d="M110 300 C190 270 210 170 300 150 S440 120 495 85" fill="none" stroke="var(--bs-primary, #F97316)" stroke-width="4" stroke-linecap="round"/>
+		<!-- kitchen -->
+		<g transform="translate(110 300)">
+			<circle r="20" fill="var(--bs-primary, #F97316)"/>
+			<text y="6" text-anchor="middle" fill="#fff" font-size="16" font-family="'Font Awesome 5 Free'" font-weight="900">&#xf2e7;</text>
+			<text y="40" text-anchor="middle" fill="var(--sb-map-text, #E5E7EB)" font-size="13" font-family="'Work Sans', sans-serif">Kitchen</text>
+		</g>
+		<!-- customer -->
+		<g transform="translate(495 85)">
+			<circle r="20" fill="#16A34A"/>
+			<text y="6" text-anchor="middle" fill="#fff" font-size="15" font-family="'Font Awesome 5 Free'" font-weight="900">&#xf015;</text>
+			<text y="-28" text-anchor="middle" fill="var(--sb-map-text, #E5E7EB)" font-size="13" font-family="'Work Sans', sans-serif">You</text>
+		</g>
+		<!-- drone marker (moved by skybite.js) -->
+		<g id="sbDrone" transform="translate(110 300)">
+			<circle r="26" fill="var(--bs-primary, #F97316)" opacity=".22"/>
+			<circle r="15" fill="#FFFFFF"/>
+			<g stroke="#0D0D0D" stroke-width="2" fill="none" stroke-linecap="round">
+				<path d="M-5 -5 L5 5 M5 -5 L-5 5"/>
+				<circle cx="-7" cy="-7" r="3"/><circle cx="7" cy="-7" r="3"/>
+				<circle cx="-7" cy="7" r="3"/><circle cx="7" cy="7" r="3"/>
+			</g>
+		</g>
+	</svg>
+</div>

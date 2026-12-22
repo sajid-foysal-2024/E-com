@@ -1,94 +1,78 @@
 {% load static %}
-<header class="section-header">
-    <nav class="navbar p-md-0 navbar-expand-sm navbar-light border-bottom">
-        <div class="container">
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarTop4"
-                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
+<!-- ========================= TOP STRIP ========================= -->
+<div class="sb-topbar d-none d-md-block">
+    <div class="container d-flex justify-content-between align-items-center">
+        <span><span class="sb-dot"></span> Drones are online &middot; Contactless food delivery from the sky</span>
+        <span>
+            <a href="mailto:support@skybite.demo" class="mr-3"><i class="fa fa-envelope mr-1"></i> support@skybite.demo</a>
+            <span><i class="fa fa-map-marker-alt mr-1"></i> Mohammadpur, Dhaka</span>
+        </span>
+    </div>
+</div>
+
+<!-- ========================= HEADER (POSEIFY NAVBAR) ========================= -->
+<header class="sb-header">
+    <nav class="navbar navbar-expand-lg navbar-dark px-lg-4">
+        <div class="container-fluid">
+
+            <!-- brand / wordmark (Poseify style) -->
+            <a href="{% url 'home' %}" class="navbar-brand sb-brand mr-4">
+                <h2 class="mb-0 text-primary text-uppercase">{% include 'includes/drone_icon.html' with icon_class='mr-2' %}SkyBite</h2>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#sbNav"
+                    aria-controls="sbNav" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="fa fa-bars"></i>
             </button>
-            <div class="collapse navbar-collapse" id="navbarTop4">
-                <ul class="navbar-nav mr-auto">
-                    <li class="nav-item dropdown">
-                        <a href="#" class="nav-link"> English </a>
 
-                    </li>
+            <div class="collapse navbar-collapse" id="sbNav">
+                <ul class="navbar-nav sb-nav mx-auto p-3 p-lg-0">
+                    <li class="nav-item"><a class="nav-link{% if request.path == '/' %} active{% endif %}" href="{% url 'home' %}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#about">About</a></li>
                     <li class="nav-item dropdown">
-                        <a href="#" class="nav-link"> USD </a>
-                    </li>
-                </ul>
-                <ul class="navbar-nav">
-                    <li><a href="#" class="nav-link"> <i class="fa fa-envelope"></i> Email </a></li>
-                    <li><a href="#" class="nav-link"> <i class="fa fa-phone"></i> Call us </a></li>
-                </ul> <!-- list-inline //  -->
-            </div> <!-- navbar-collapse .// -->
-        </div> <!-- container //  -->
-    </nav>
-
-    <section class="header-main border-bottom">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-lg-2 col-md-3 col-6">
-                    <a href="{% url 'home'  %}" class="brand-wrap">
-                        <img class="logo" src="{% static 'images/logo.png' %}">
-                    </a> <!-- brand-wrap.// -->
-                </div>
-                <div class="col-lg col-sm col-md col-6 flex-grow-0">
-                    <div class="category-wrap dropdown d-inline-block float-right">
-                        <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown">
-                            <i class="fa fa-bars"></i> All category
-                        </button>
+                        <a href="#" class="nav-link dropdown-toggle{% if '/store/' in request.path %} active{% endif %}" data-toggle="dropdown">Menu</a>
                         <div class="dropdown-menu">
-
-                            <a class="dropdown-item" href="{% url 'store' %}">All Products </a>
+                            <a class="dropdown-item" href="{% url 'store' %}"><i class="fa fa-utensils mr-2"></i> Full menu</a>
                             {% for category in links %}
-                            <a class="dropdown-item" href="{{ category.get_url }}">{{ category.category_name }} </a>
+                            <a class="dropdown-item" href="{{ category.get_url }}">{{ category.category_name }}</a>
                             {% endfor %}
                         </div>
-                    </div>  <!-- category-wrap.// -->
-                </div> <!-- col.// -->
-                <a href="{% url 'store'  %}" class="btn btn-outline-primary">Store</a>
-                <div class="col-lg  col-md-6 col-sm-12 col">
-                    <form action="{% url 'search' %}" class="search" method="GET">
-                        <div class="input-group w-100">
-                            <input type="text" class="form-control" style="width:60%;" placeholder="Search"
-                                   name="keyword">
+                    </li>
+                    <li class="nav-item sb-nav-extra"><a class="nav-link" href="{% url 'home' %}#how-it-works">Services</a></li>
+                    <li class="nav-item sb-nav-extra"><a class="nav-link" href="{% url 'home' %}#live-tracking">Live Tracking</a></li>
+                </ul>
 
-                            <div class="input-group-append">
-                                <button class="btn btn-primary" type="submit">
-                                    <i class="fa fa-search"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </form> <!-- search-wrap .end// -->
-                </div> <!-- col.// -->
-                <div class="col-lg-3 col-sm-6 col-8 order-2 order-lg-3">
-                    <div class="d-flex justify-content-end mb-3 mb-lg-0">
-                        {% if user.id is None %}
-                        <div class="widget-header">
-                            <small class="title text-muted">Welcome guest!</small>
-                            <div>
-                                <a href="{% url 'login' %}">Sign in</a> <span class="dark-transp"> | </span>
-                                <a href="{% url 'register' %}"> Register</a>
-                            </div>
-                        </div>
-                        {% else %}
-                        <div class="widget-header">
-                            <small class="title text-muted">Welcome {{user.first_name}}!</small>
-                            <div>
-                                <a href="#">Dashboard</a> <span class="dark-transp"> | </span>
-                                <a href="{% url 'logout' %}"> Logout</a>
-                            </div>
-                        </div>
-                        {% endif %}
+                <!-- search (same form as before: GET /store/search/?keyword=) -->
+                <form action="{% url 'search' %}" class="sb-search mr-lg-3" method="GET">
+                    <i class="fa fa-search"></i>
+                    <input type="text" class="form-control" placeholder="Search items..." name="keyword" required aria-label="Search items">
+                </form>
 
+                <div class="d-flex align-items-center mt-2 mt-lg-0">
+                    {% if user.id is None %}
+                    <div class="sb-user mr-3">
+                        <small>Welcome guest!</small>
+                        <a href="{% url 'login' %}">Sign in</a> <span class="text-muted">|</span>
+                        <a href="{% url 'register' %}">Register</a>
+                    </div>
+                    {% else %}
+                    <div class="sb-user mr-3">
+                        <small>Welcome {{user.first_name}}!</small>
+                        <a href="{% url 'dashboard' %}">Dashboard</a> <span class="text-muted">|</span>
+                        <a href="{% url 'logout' %}">Logout</a>
+                    </div>
+                    {% endif %}
 
-                        <a href="{% url 'cart' %}" class="widget-header pl-3 ml-3">
-                            <div class="icon icon-sm rounded-circle border"><i class="fa fa-shopping-cart"></i></div>
-                            <span class="badge badge-pill badge-danger notify">{{ cart_count }}</span>
-                        </a>
-                    </div> <!-- widgets-wrap.// -->
-                </div> <!-- col.// -->
-            </div> <!-- row.// -->
-        </div> <!-- container.// -->
-    </section> <!-- header-main .// -->
-</header> <!-- section-header.// -->
+                    <button type="button" class="sb-theme-btn mr-2" id="sbThemeToggle" aria-label="Switch to light mode" title="Light mode">
+                        <i class="fa fa-sun"></i>
+                    </button>
+
+                    <a href="{% url 'cart' %}" class="sb-cart-btn" title="Your order" aria-label="Your cart">
+                        <i class="fa fa-shopping-bag"></i>
+                        <span class="sb-cart-count">{{ cart_count }}</span>
+                    </a>
+                </div>
+            </div> <!-- navbar-collapse .// -->
+        </div> <!-- container-fluid .// -->
+    </nav>
+</header> <!-- sb-header .// -->

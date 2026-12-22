@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load tz %}
+
+{% block title %}Dashboard | SkyBite{% endblock %}
+
+{% block content %}
+<section class="sb-pagetop">
+<div class="container">
+	<div class="sb-crumb"><a href="{% url 'home' %}">Home</a> / Dashboard</div>
+	<h2>Hi, {{ user.first_name }}!</h2>
+</div>
+</section>
+
+<section class="sb-section-sm">
+<div class="container">
+<div class="row">
+	<aside class="col-lg-3 mb-4">{% include 'includes/dashboard_sidebar.html' %}</aside>
+
+	<main class="col-lg-9">
+		{% include 'includes/alerts.html' %}
+
+		{% if active_order %}
+		<div class="sb-active-order mb-4">
+			<div class="d-flex align-items-center">
+				<span class="ic">{% include 'includes/drone_icon.html' %}</span>
+				<div>
+					<small>Order #{{ active_order.order_number }} is on its way</small>
+					<b>{{ active_order.get_status_display }}</b>
+				</div>
+			</div>
+			<a href="{% url 'track_order' active_order.order_number %}" class="btn btn-primary"><i class="fa fa-location-arrow mr-1"></i> Track your drone</a>
+		</div>
+		{% endif %}
+
+		<div class="row">
+			<div class="col-sm-4 mb-4"><div class="sb-stat"><span class="ic"><i class="fa fa-receipt"></i></span><div><b>{{ orders_count }}</b><small>Total orders</small></div></div></div>
+			<div class="col-sm-4 mb-4"><div class="sb-stat"><span class="ic green"><i class="fa fa-check"></i></span><div><b>{{ delivered_count }}</b><small>Delivered by drone</small></div></div></div>
+			<div class="col-sm-4 mb-4"><div class="sb-stat"><span class="ic navy"><i class="fa fa-shopping-bag"></i></span><div><b>{{ cart_count }}</b><small>Items in your cart</small></div></div></div>
+		</div>
+
+		<div class="sb-box">
+			<div class="d-flex justify-content-between align-items-center mb-3">
+				<h5 class="sb-box-title mb-0"><i class="fa fa-clock"></i> Recent orders</h5>
+				{% if orders %}<a href="{% url 'my_orders' %}" class="font-weight-bold small">See all</a>{% endif %}
+			</div>
+			{% if orders %}
+				{% include 'includes/orders_table.html' %}
+			{% else %}
+			<div class="text-center py-4">
+				<p class="text-muted">You have not ordered anything yet.</p>
+				<a href="{% url 'store' %}" class="btn btn-primary">Browse the menu</a>
+			</div>
+			{% endif %}
+		</div>
+	</main>
+</div>
+</div>
+</section>
+{% endblock %}

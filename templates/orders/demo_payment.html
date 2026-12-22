@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ order.payment_method }} Demo Payment | SkyBite{% endblock %}
+
+{% block content %}
+<section class="sb-pagetop">
+<div class="container">
+	<div class="sb-crumb"><a href="{% url 'home' %}">Home</a> / <a href="{% url 'checkout' %}">Checkout</a> / {{ order.payment_method }} Payment</div>
+	<h2>{{ order.payment_method }} Demo Payment</h2>
+	<ol class="sb-steps-bar">
+		<li class="done"><span>1</span> Your order</li>
+		<li class="now"><span>2</span> {{ order.payment_method }} payment</li>
+		<li><span>3</span> Drone on the way</li>
+	</ol>
+</div>
+</section>
+
+<section class="sb-section-sm">
+<div class="container">
+
+{% include 'includes/alerts.html' %}
+
+<div class="row justify-content-center">
+	<!-- ============ DEMO WALLET GATEWAY CARD ============ -->
+	<div class="col-lg-7 mb-4">
+		<div class="sb-gw-card {% if order.payment_method == 'bKash' %}sb-gw-bkash{% else %}sb-gw-nagad{% endif %}">
+			<div class="sb-gw-head">
+				<div class="d-flex align-items-center">
+					<span class="sb-gw-logo">{% if order.payment_method == 'bKash' %}bK{% else %}Ng{% endif %}</span>
+					<div>
+						<h4 class="mb-0 text-white">{{ order.payment_method }} Payment Gateway</h4>
+						<small>Merchant: SkyBite Drone Delivery &middot; Order #{{ order.order_number }}</small>
+					</div>
+				</div>
+				<span class="sb-gw-badge">DEMO SANDBOX</span>
+			</div>
+
+			<div class="sb-gw-amount">
+				<span>Total Payable (incl. VAT &amp; delivery)</span>
+				<b><span class="taka">&#2547;</span>{{ order.order_total|floatformat:2 }}</b>
+			</div>
+
+			<div class="sb-gw-body">
+				<!-- Demo credentials helper box -->
+				<div class="sb-demo-cred mb-4">
+					<div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+						<b><i class="fa fa-flask mr-1"></i> Demo {{ order.payment_method }} Account Credentials</b>
+						<button type="button" class="btn btn-sm btn-soft" id="sbFillDemoBtn">
+							<i class="fa fa-magic mr-1"></i> Auto-fill demo
+						</button>
+					</div>
+					<div class="sb-demo-grid">
+						<div><span>Wallet Number</span><code>{{ gateway.account_number }}</code></div>
+						<div><span>Demo OTP</span><code>{{ gateway.otp }}</code></div>
+						<div><span>Demo PIN</span><code>{{ gateway.pin }}</code></div>
+					</div>
+					<small class="d-block mt-2">This is a sandbox simulator for CSE project demo &mdash; no real money is charged.</small>
+				</div>
+
+				<form action="{% url 'demo_payment' order.order_number %}" method="POST" id="sbDemoPayForm">
+					{% csrf_token %}
+					<input type="hidden" name="action" value="confirm">
+
+					{% if form.non_field_errors %}
+					<div class="sb-form-errors">{{ form.non_field_errors }}</div>
+					{% endif %}
+
+					<div class="form-group">
+						<label for="id_wallet_number">{{ order.payment_method }} Account Number</label>
+						{{ form.wallet_number }}
+						{{ form.wallet_number.errors }}
+					</div>
+
+					<div class="form-row">
+						<div class="form-group col-md-6">
+							<label for="id_otp">Verification OTP (6 digits)</label>
+							{{ form.otp }}
+							{{ form.otp.errors }}
+						</div>
+						<div class="form-group col-md-6">
+							<label for="id_pin">{{ order.payment_method }} PIN ({{ gateway.pin_length }} digits)</label>
+							{{ form.pin }}
+							{{ form.pin.errors }}
+						</div>
+					</div>
+
+					<button type="submit" class="btn btn-block btn-lg sb-gw-submit mt-2">
+						<i class="fa fa-lock mr-2"></i> Confirm {{ order.payment_method }} Payment (<span class="taka">&#2547;</span>{{ order.order_total|floatformat:2 }})
+					</button>
+				</form>
+
+				<hr class="sb-gw-sep">
+
+				<form action="{% url 'demo_payment' order.order_number %}" method="POST" class="d-flex flex-wrap justify-content-between align-items-center">
+					{% csrf_token %}
+					<input type="hidden" name="action" value="switch_cod">
+					<small class="text-muted mb-2 mb-sm-0">Prefer paying when the drone arrives?</small>
+					<button type="submit" class="btn btn-soft btn-sm">
+						<i class="fa fa-money-bill-wave mr-1"></i> Switch to Cash on Delivery
+					</button>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<!-- ============ ORDER SUMMARY ============ -->
+	<aside class="col-lg-5 mb-4">
+		<div class="sb-summary">
+			<h5>Order #{{ order.order_number }} Summary</h5>
+
+			{% for item in order_products %}
+			<div class="sb-mini-item">
+				<div class="thumb"><img src="{{ item.product.image.url }}" alt="{{ item.product.product_name }}"></div>
+				<div class="info">
+					<b>{{ item.product.product_name }}</b>
+					<small>
+						{% for variation in item.variations.all %}{% if variation.variation_category == 'color' %}Flavour{% else %}Portion{% endif %}: {{ variation.variation_value|capfirst }}{% if not forloop.last %}, {% endif %}{% endfor %}
+						{% if item.variations.all %}&middot; {% endif %}Qty {{ item.quantity }}
+					</small>
+				</div>
+				<span class="price"><span class="taka">&#2547;</span>{{ item.sub_total|floatformat:"-2" }}</span>
+			</div>
+			{% endfor %}
+
+			<dl class="mt-3">
+				<dt>Food subtotal</dt>
+				<dd><span class="taka">&#2547;</span>{{ order.sub_total|floatformat:2 }}</dd>
+			</dl>
+			<dl>
+				<dt>VAT (2%)</dt>
+				<dd><span class="taka">&#2547;</span>{{ order.tax|floatformat:2 }}</dd>
+			</dl>
+			<dl>
+				<dt>Drone delivery charge</dt>
+				<dd><span class="taka">&#2547;</span>{{ order.delivery_charge|floatformat:2 }}</dd>
+			</dl>
+			<dl class="grand">
+				<dt>Total payable</dt>
+				<dd><span class="taka">&#2547;</span>{{ order.order_total|floatformat:2 }}</dd>
+			</dl>
+
+			<div class="sb-drone-note mb-0">
+				{% include 'includes/drone_icon.html' %}
+				<span>Delivering to <b>{{ order.full_address }}</b> ({{ order.drop_point }}).</span>
+			</div>
+		</div>
+	</aside>
+</div>
+
+</div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+	var btn = document.getElementById('sbFillDemoBtn');
+	if (!btn) return;
+	btn.addEventListener('click', function () {
+		var wallet = document.getElementById('id_wallet_number');
+		var otp = document.getElementById('id_otp');
+		var pin = document.getElementById('id_pin');
+		if (wallet) wallet.value = '{{ gateway.account_number }}';
+		if (otp) otp.value = '{{ gateway.otp }}';
+		if (pin) pin.value = '{{ gateway.pin }}';
+	});
+})();
+</script>
+{% endblock %}

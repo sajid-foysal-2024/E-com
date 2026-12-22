@@ -1,109 +1,180 @@
-
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}{{ single_product.product_name }} | SkyBite{% endblock %}
 
 {% block content %}
 
-<section class="section-content padding-y bg">
+<section class="sb-section-sm">
 <div class="container">
 
-<!-- ============================ COMPONENT 1 ================================= -->
-<div class="card">
-	<div class="row no-gutters">
-		<aside class="col-md-6">
-<article class="gallery-wrap">
-	<div class="img-big-wrap">
-	   <a href="#"><img src="{{ single_product.image.url }}"></a>
-	</div> <!-- img-big-wrap.// -->
-
-</article> <!-- gallery-wrap .end// -->
-		</aside>
-		<main class="col-md-6 border-left">
-			<form action="{% url 'cart_add' single_product.id %}" method="POST">
-				{% csrf_token %}
-				<article class="content-body">
-
-<h2 class="title">{{ single_product.product_name  }}</h2>
-
-<div class="mb-3">
-	<var class="price h4">${{ single_product.price|floatformat:2 }}</var>
+<div class="sb-crumb mb-3">
+	<a href="{% url 'home' %}">Home</a> / <a href="{% url 'store' %}">Menu</a> /
+	<a href="{{ single_product.category.get_url }}">{{ single_product.category.category_name }}</a> / {{ single_product.product_name }}
 </div>
 
-<p>{{ single_product.description }}</p>
+{% include 'includes/alerts.html' %}
 
+<!-- ============================ FOOD DETAIL ================================= -->
+<div class="sb-detail">
+	<div class="row no-gutters">
+		<aside class="col-md-6">
+			<div class="sb-detail-img">
+				<img src="{{ single_product.image.url }}" alt="{{ single_product.product_name }}">
+			</div>
+		</aside>
+		<main class="col-md-6">
+			<!-- same form as before: POST to cart_add with "color" and "size" fields -->
+			<form action="{% url 'cart_add' single_product.id %}" method="POST">
+				{% csrf_token %}
+				<article class="sb-detail-body">
 
-<hr>
-	<div class="row">
-		<div class="item-option-select">
-			<h6>Choose Color</h6>
-			<select name="color" id="" class="form-control"  required>
-				<option value="" disabled selected>Choose color </option>
-				{% for i in single_product.variation_set.colors %}
-				<option value="{{i.variation_value}}">{{i.variation_value}}</option>
-				{% endfor %}
+<span class="sb-eyebrow">{{ single_product.category.category_name }}</span>
+<h1>{{ single_product.product_name  }}</h1>
 
-			</select>
-		</div>
-	</div> <!-- row.// -->
-	<div class="row">
-		<div class="item-option-select">
-			<h6>Select Size</h6>
-			<select name="size" id="" class="form-control">
-				<option value="" disabled selected>Choose size </option>
-				{% for i in single_product.variation_set.sizes %}
-				<option value="{{i.variation_value | lower }}">{{i.variation_value | capfirst }}</option>
-				{% endfor %}
+{% with review_count=single_product.countReview %}
+<a href="#reviews" class="sb-rating mb-2">
+	{% for star in single_product.stars %}<i class="{% if star == 'empty' %}far fa-star{% elif star == 'half' %}fas fa-star-half-alt{% else %}fas fa-star{% endif %}"></i>{% endfor %}
+	<span>{% if review_count %}{{ single_product.averageReview }} &middot; {{ review_count }} review{{ review_count|pluralize }}{% else %}No reviews yet{% endif %}</span>
+</a>
+{% endwith %}
 
-			</select>
-		</div>
-	</div> <!-- row.// -->
+<div class="sb-detail-price mb-2"><span class="taka">&#2547;</span>{{ single_product.price|floatformat:"-2" }}</div>
+
+<p class="text-muted">{{ single_product.description }}</p>
+
+<div class="sb-chips">
+	<span class="sb-chip">{% include 'includes/drone_icon.html' %} Drone delivery</span>
+	<span class="sb-chip"><i class="fa fa-fire"></i> Served hot</span>
+	<span class="sb-chip"><i class="fa fa-box"></i> Sealed box</span>
+	<span class="sb-chip"><i class="fa fa-hand-holding"></i> Contactless</span>
+</div>
+
+{% with flavours=single_product.variation_set.colors portions=single_product.variation_set.sizes %}
+	{% if flavours %}
+	<div class="form-group sb-option">
+		<label for="opt-color">Choose flavour</label>
+		<select name="color" id="opt-color" class="form-control" required>
+			<option value="" disabled selected>Choose flavour</option>
+			{% for i in flavours %}
+			<option value="{{i.variation_value}}">{{i.variation_value | capfirst }}</option>
+			{% endfor %}
+		</select>
+	</div>
+	{% endif %}
+	{% if portions %}
+	<div class="form-group sb-option">
+		<label for="opt-size">Portion size</label>
+		<select name="size" id="opt-size" class="form-control">
+			<option value="" disabled selected>Choose portion</option>
+			{% for i in portions %}
+			<option value="{{i.variation_value | lower }}">{{i.variation_value | capfirst }}</option>
+			{% endfor %}
+		</select>
+	</div>
+	{% endif %}
+{% endwith %}
+
 	<hr>
 	{% if single_product.stock <= 0 %}
-	<h5 class="text-danger">out of stock</h5>
+	<h5 class="text-danger mb-0"><i class="fa fa-times-circle mr-1"></i> Sold out for today</h5>
 	{% else %}
-	<button type="submit"  class="btn  btn-primary"> <span class="text">Add to cart</span> <i class="fas fa-shopping-cart"></i> </button>
+	<button type="submit" class="btn btn-primary btn-lg"> <i class="fa fa-shopping-bag mr-1"></i> <span class="text">Add to order</span> </button>
+	{% if in_cart %}
+	<a href="{% url 'cart' %}" class="btn btn-soft btn-lg ml-2"><i class="fa fa-check mr-1" style="color:var(--sb-green)"></i> In your order</a>
+	{% endif %}
 	{% endif %}
 
-</article> <!-- product-info-aside .// -->
+</article> <!-- sb-detail-body .// -->
 				</form>
 		</main> <!-- col.// -->
 	</div> <!-- row.// -->
-</div> <!-- card.// -->
-<!-- ============================ COMPONENT 1 END .// ================================= -->
+</div> <!-- sb-detail.// -->
+<!-- ============================ FOOD DETAIL END .// ================================= -->
 
-<br>
-
-<div class="row">
-			<div class="col-md-9">
-
-	<header class="section-heading">
-		<h3>Customer Reviews </h3>
-
-	</header>
-
-	<article class="box mb-3">
-		<div class="icontext w-100">
-			<img src="./images/avatars/avatar1.jpg" class="img-xs icon rounded-circle">
-			<div class="text">
-				<span class="date text-muted float-md-right">24.04.2020 </span>
-				<h6 class="mb-1">Mike John </h6>
-
-			</div>
-		</div> <!-- icontext.// -->
-		<div class="mt-3">
-			<p>
-				Dummy comment Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-				tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
-				quis nostrud exercitation ullamco laboris nisi ut aliquip
-			</p>
+<div class="row mt-4">
+	<div class="col-md-4 mb-3">
+		<div class="sb-info-card">
+			<div class="ic">{% include 'includes/drone_icon.html' %}</div>
+			<h6>Flown straight to you</h6>
+			<p class="text-muted small mb-0">Our quadcopter follows a GPS route from the kitchen to your drop point, above the traffic.</p>
 		</div>
-	</article>
-
-
-
-	</div> <!-- col.// -->
+	</div>
+	<div class="col-md-4 mb-3">
+		<div class="sb-info-card">
+			<div class="ic"><i class="fa fa-box-open"></i></div>
+			<h6>Sealed for the flight</h6>
+			<p class="text-muted small mb-0">Each dish is packed in a light, closed box that hooks safely under the drone.</p>
+		</div>
+	</div>
+	<div class="col-md-4 mb-3">
+		<div class="sb-info-card">
+			<div class="ic"><i class="fa fa-weight-hanging"></i></div>
+			<h6>Light parcels only</h6>
+			<p class="text-muted small mb-0">One flight carries up to 500 g. Bigger orders are split into more than one flight.</p>
+		</div>
+	</div>
 </div> <!-- row.// -->
+
+
+<!-- ============================ REVIEWS ================================= -->
+<div class="row mt-4" id="reviews">
+	<div class="col-lg-5 mb-4">
+		<div class="sb-box">
+			<h5 class="sb-box-title"><i class="fa fa-star"></i> Write a review</h5>
+			{% if user.id is None %}
+				<p class="text-muted mb-3">Please sign in to review this dish. Only customers who ordered it can write a review.</p>
+				<a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">Sign in</a>
+			{% else %}
+			<form action="{% url 'submit_review' single_product.id %}" method="POST">
+				{% csrf_token %}
+				<label class="d-block font-weight-bold small mb-1">Your rating</label>
+				<!-- 5 radio buttons drawn as stars (CSS shows them right to left) -->
+				<div class="sb-star-input mb-3">
+					<input type="radio" name="rating" value="5" id="rate5" required><label for="rate5" title="5 - Excellent"><i class="fa fa-star"></i></label>
+					<input type="radio" name="rating" value="4" id="rate4"><label for="rate4" title="4 - Very good"><i class="fa fa-star"></i></label>
+					<input type="radio" name="rating" value="3" id="rate3"><label for="rate3" title="3 - Good"><i class="fa fa-star"></i></label>
+					<input type="radio" name="rating" value="2" id="rate2"><label for="rate2" title="2 - Not great"><i class="fa fa-star"></i></label>
+					<input type="radio" name="rating" value="1" id="rate1"><label for="rate1" title="1 - Bad"><i class="fa fa-star"></i></label>
+				</div>
+				<div class="form-group">
+					<input type="text" class="form-control" name="subject" maxlength="100" placeholder="Title, e.g. Still hot when it landed!">
+				</div>
+				<div class="form-group">
+					<textarea class="form-control" name="review" rows="3" maxlength="500" placeholder="How was the food and the drone delivery?"></textarea>
+				</div>
+				<button type="submit" class="btn btn-primary">Submit review</button>
+				<small class="d-block text-muted mt-2">Only customers who ordered this dish can review it.</small>
+			</form>
+			{% endif %}
+		</div>
+	</div>
+
+	<div class="col-lg-7 mb-4">
+		<div class="sb-box">
+			<h5 class="sb-box-title"><i class="fa fa-comments"></i> Customer reviews</h5>
+			{% for review in single_product.get_reviews %}
+			<article class="sb-review">
+				<div class="d-flex justify-content-between flex-wrap">
+					<div class="d-flex align-items-center">
+						<span class="sb-avatar sm">{{ review.user.first_name|first|upper }}</span>
+						<div>
+							<b>{{ review.user.first_name }}</b>
+							<div class="sb-rating small">{% for star in review.stars %}<i class="{% if star == 'empty' %}far fa-star{% elif star == 'half' %}fas fa-star-half-alt{% else %}fas fa-star{% endif %}"></i>{% endfor %}</div>
+						</div>
+					</div>
+					<small class="text-muted">{{ review.updated_at|date:"d M Y" }}</small>
+				</div>
+				{% if review.subject %}<h6 class="mt-2 mb-1">{{ review.subject }}</h6>{% endif %}
+				{% if review.review %}<p class="text-muted mb-0">{{ review.review }}</p>{% endif %}
+			</article>
+			{% empty %}
+			<p class="text-muted mb-0">No reviews yet. Order this dish and be the first to review it!</p>
+			{% endfor %}
+		</div>
+	</div>
+</div>
+<!-- ============================ REVIEWS END .// ================================= -->
 
 
 </div> <!-- container .//  -->

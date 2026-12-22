@@ -1,0 +1,18 @@
+{% with page=request.resolver_match.url_name %}
+<div class="sb-side sb-dash-side">
+	<div class="sb-dash-user">
+		<span class="sb-avatar">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+		<div>
+			<b>{{ user.first_name }} {{ user.last_name }}</b>
+			<small>{{ user.email }}</small>
+		</div>
+	</div>
+	<ul class="sb-side-list">
+		<li><a href="{% url 'dashboard' %}" {% if page == 'dashboard' %}class="active"{% endif %}><span><i class="fa fa-th-large mr-2"></i> Dashboard</span></a></li>
+		<li><a href="{% url 'my_orders' %}" {% if page == 'my_orders' or page == 'order_detail' %}class="active"{% endif %}><span><i class="fa fa-receipt mr-2"></i> My orders</span></a></li>
+		<li><a href="{% url 'edit_profile' %}" {% if page == 'edit_profile' %}class="active"{% endif %}><span><i class="fa fa-user mr-2"></i> Edit profile</span></a></li>
+		<li><a href="{% url 'change_password' %}" {% if page == 'change_password' %}class="active"{% endif %}><span><i class="fa fa-lock mr-2"></i> Change password</span></a></li>
+		<li><a href="{% url 'logout' %}"><span><i class="fa fa-sign-out-alt mr-2"></i> Logout</span></a></li>
+	</ul>
+</div>
+{% endwith %}

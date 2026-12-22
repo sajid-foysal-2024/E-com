@@ -25,5 +25,5 @@ class CartItem(models.Model):
         return self.product.price * self.quantity
 
 
-    def __unicode__(self):
-        return self.product.name
+    def __str__(self):
+        return self.product.product_name

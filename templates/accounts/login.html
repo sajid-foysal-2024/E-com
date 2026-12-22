@@ -1,44 +1,69 @@
 {% extends 'base.html' %}
 
+{% block title %}Sign in | SkyBite{% endblock %}
+
 {% block content %}
 
 <!-- ========================= SECTION CONTENT ========================= -->
-<section class="section-conten padding-y" style="min-height:84vh">
+<section class="sb-auth">
+<div class="container">
 
 <!-- ============================ COMPONENT LOGIN   ================================= -->
-	<div class="card mx-auto" style="max-width: 380px; margin-top:100px;">
+	<div class="sb-auth-card mx-auto" style="max-width: 900px;">
+	<div class="row no-gutters">
 
-      <div class="card-body">
-      <h4 class="card-title mb-4">Sign in</h4>
+		<div class="col-md-5 d-none d-md-block">
+			<div class="sb-auth-side">
+				<div>
+					<h3>Welcome back!</h3>
+					<p>Sign in and your next meal is only a short flight away.</p>
+					<ul>
+						<li>{% include 'includes/drone_icon.html' %} Drone delivery to your door</li>
+						<li><i class="fa fa-location-arrow"></i> Watch your drone live</li>
+						<li><i class="fa fa-hand-holding"></i> Contactless drop</li>
+					</ul>
+				</div>
+				<small>SkyBite &middot; Autonomous Drone Food Delivery</small>
+			</div>
+		</div>
+
+		<div class="col-md-7">
+      <div class="sb-auth-form">
+      <h4>Sign in</h4>
+      <p class="text-muted mb-4">Use the email you registered with.</p>
+          {% if 'checkout' in request.GET.next %}
+          <div class="sb-drone-note mt-0"><i class="fa fa-shopping-bag"></i><span>Please sign in to place your order. Your cart is saved.</span></div>
+          {% endif %}
           {% include 'includes/alerts.html' %}
-      <form action="{% url 'login' %}" method="POST">
+      <!-- "next" = the page to open after login (for example checkout) -->
+      <form action="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}" method="POST">
           {% csrf_token %}
           <div class="form-group">
-			 <input type="email" class="form-control" placeholder="Email Address" name="email">
+			 <label for="login-email">Email address</label>
+			 <input type="email" id="login-email" class="form-control" placeholder="you@example.com" name="email">
           </div> <!-- form-group// -->
           <div class="form-group">
-			<input type="password" class="form-control" placeholder="Password" name="password">
+			<label for="login-password">Password</label>
+			<input type="password" id="login-password" class="form-control" placeholder="Password" name="password">
           </div> <!-- form-group// -->
 
-          <div class="form-group">
-          	<a href="#" class="float-right">Forgot password?</a>
-
+          <div class="form-group text-right">
+          	<a href="{% url 'forgotPassword' %}" class="small">Forgot password?</a>
           </div> <!-- form-group form-check .// -->
           <div class="form-group">
-              <button type="submit" class="btn btn-primary btn-block"> Login  </button>
+              <button type="submit" class="btn btn-primary btn-block btn-lg"> Login  </button>
           </div> <!-- form-group// -->
       </form>
-      </div> <!-- card-body.// -->
-    </div> <!-- card .// -->
+      <p class="text-center mt-4 mb-0">Don't have an account? <a href="{% url 'register' %}" class="font-weight-bold">Sign up</a></p>
+      </div> <!-- sb-auth-form.// -->
+		</div>
 
-     <p class="text-center mt-4">Don't have account? <a href="{% url 'register' %}">Sign up</a></p>
-     <br><br>
+	</div>
+    </div> <!-- sb-auth-card .// -->
 <!-- ============================ COMPONENT LOGIN  END.// ================================= -->
 
-
+</div>
 </section>
 <!-- ========================= SECTION CONTENT END// ========================= -->
 
 {% endblock %}
-
-

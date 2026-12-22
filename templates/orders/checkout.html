@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout | SkyBite{% endblock %}
+
+{% block content %}
+<section class="sb-pagetop">
+<div class="container">
+	<div class="sb-crumb"><a href="{% url 'home' %}">Home</a> / <a href="{% url 'cart' %}">Your order</a> / Checkout</div>
+	<h2>Checkout</h2>
+	<ol class="sb-steps-bar">
+		<li class="done"><span>1</span> Your order</li>
+		<li class="now"><span>2</span> Delivery &amp; payment</li>
+		<li><span>3</span> Drone on the way</li>
+	</ol>
+</div>
+</section>
+
+<section class="sb-section-sm">
+<div class="container">
+
+{% include 'includes/alerts.html' %}
+
+<form action="{% url 'place_order' %}" method="POST">
+{% csrf_token %}
+<div class="row">
+
+	<!-- ============ DELIVERY DETAILS ============ -->
+	<div class="col-lg-8">
+
+		{% if form.non_field_errors %}
+		<div class="sb-form-errors">{{ form.non_field_errors }}</div>
+		{% endif %}
+
+		<div class="sb-box mb-4">
+			<h5 class="sb-box-title"><i class="fa fa-map-marker-alt"></i> Where should the drone fly?</h5>
+			<div class="form-row">
+				<div class="form-group col-md-6">
+					<label>First name</label>
+					{{ form.first_name }} {{ form.first_name.errors }}
+				</div>
+				<div class="form-group col-md-6">
+					<label>Last name</label>
+					{{ form.last_name }} {{ form.last_name.errors }}
+				</div>
+			</div>
+			<div class="form-row">
+				<div class="form-group col-md-6">
+					<label>Phone number</label>
+					{{ form.phone }} {{ form.phone.errors }}
+				</div>
+				<div class="form-group col-md-6">
+					<label>Email</label>
+					{{ form.email }} {{ form.email.errors }}
+				</div>
+			</div>
+			<div class="form-row">
+				<div class="form-group col-md-6">
+					<label>Address</label>
+					{{ form.address_line_1 }} {{ form.address_line_1.errors }}
+				</div>
+				<div class="form-group col-md-6">
+					<label>Address line 2</label>
+					{{ form.address_line_2 }} {{ form.address_line_2.errors }}
+				</div>
+			</div>
+			<div class="form-row">
+				<div class="form-group col-md-6">
+					<label>Area</label>
+					{{ form.area }} {{ form.area.errors }}
+				</div>
+				<div class="form-group col-md-6">
+					<label>Drop point <small class="text-muted">(where the drone releases the box)</small></label>
+					{{ form.drop_point }} {{ form.drop_point.errors }}
+				</div>
+			</div>
+			<div class="form-group mb-0">
+				<label>Order note</label>
+				{{ form.order_note }} {{ form.order_note.errors }}
+			</div>
+		</div>
+
+		<div class="sb-box mb-4">
+			<h5 class="sb-box-title"><i class="fa fa-wallet"></i> Payment method</h5>
+
+			<label class="sb-pay{% if selected_payment == 'bKash' %} active{% endif %}" data-method="bKash">
+				<input type="radio" name="payment_choice" value="bKash"{% if selected_payment == 'bKash' %} checked{% endif %}>
+				<span class="sb-pay-ic sb-pay-bkash">bK</span>
+				<span class="flex-grow-1">
+					<b>bKash <span class="sb-demo-pill">Demo</span></b>
+					<small>Instant demo bKash wallet payment (Demo A/C: {{ demo_accounts.bKash.account_number }})</small>
+				</span>
+			</label>
+
+			<label class="sb-pay{% if selected_payment == 'Nagad' %} active{% endif %}" data-method="Nagad">
+				<input type="radio" name="payment_choice" value="Nagad"{% if selected_payment == 'Nagad' %} checked{% endif %}>
+				<span class="sb-pay-ic sb-pay-nagad">Ng</span>
+				<span class="flex-grow-1">
+					<b>Nagad <span class="sb-demo-pill">Demo</span></b>
+					<small>Instant demo Nagad wallet payment (Demo A/C: {{ demo_accounts.Nagad.account_number }})</small>
+				</span>
+			</label>
+
+			<label class="sb-pay{% if selected_payment == 'Cash on delivery' or not selected_payment %} active{% endif %}" data-method="Cash on delivery">
+				<input type="radio" name="payment_choice" value="Cash on delivery"{% if selected_payment == 'Cash on delivery' or not selected_payment %} checked{% endif %}>
+				<span class="sb-pay-ic"><i class="fa fa-money-bill-wave"></i></span>
+				<span class="flex-grow-1">
+					<b>Cash on delivery</b>
+					<small>Pay in cash when the drone drops your food</small>
+				</span>
+			</label>
+		</div>
+
+	</div>
+
+	<!-- ============ ORDER SUMMARY ============ -->
+	<aside class="col-lg-4">
+		<div class="sb-summary">
+			<h5>Order summary</h5>
+
+			{% for cart_item in cart_items %}
+			<div class="sb-mini-item">
+				<div class="thumb"><img src="{{ cart_item.product.image.url }}" alt="{{ cart_item.product.product_name }}"></div>
+				<div class="info">
+					<b>{{ cart_item.product.product_name }}</b>
+					<small>
+						{% for variation in cart_item.variation.all %}{% if variation.variation_category == 'color' %}Flavour{% else %}Portion{% endif %}: {{ variation.variation_value|capfirst }}{% if not forloop.last %}, {% endif %}{% endfor %}
+						{% if cart_item.variation.all %}&middot; {% endif %}Qty {{ cart_item.quantity }}
+					</small>
+				</div>
+				<span class="price"><span class="taka">&#2547;</span>{{ cart_item.sub_total|floatformat:"-2" }}</span>
+			</div>
+			{% endfor %}
+
+			<dl class="mt-3">
+			  <dt>Items ({{ quantity }})</dt>
+			  <dd><span class="taka">&#2547;</span>{{ total|floatformat:2 }}</dd>
+			</dl>
+			<dl>
+			  <dt>VAT (2%)</dt>
+			  <dd><span class="taka">&#2547;</span>{{ tax|floatformat:2 }}</dd>
+			</dl>
+			<dl>
+			  <dt>Drone delivery charge</dt>
+			  <dd><span class="taka">&#2547;</span>{{ delivery_charge|floatformat:2 }}</dd>
+			</dl>
+			<dl class="grand">
+			  <dt>Total</dt>
+			  <dd><span class="taka">&#2547;</span>{{ grand_total|floatformat:2 }}</dd>
+			</dl>
+
+			<div class="sb-drone-note">
+				{% include 'includes/drone_icon.html' %}
+				<span>One drone carries up to 500 g. Flat &#2547;{{ delivery_charge|floatformat:"-2" }} drone flight fee per order.</span>
+			</div>
+
+			<button type="submit" class="btn btn-primary btn-block btn-lg" id="sbCheckoutSubmit">Place order <i class="fa fa-arrow-right ml-1"></i></button>
+			<a href="{% url 'cart' %}" class="btn btn-soft btn-block">Back to your order</a>
+		</div>
+	</aside>
+
+</div>
+</form>
+
+</div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+	var cards = document.querySelectorAll('.sb-pay input[name="payment_choice"]');
+	var btn = document.getElementById('sbCheckoutSubmit');
+	function syncPaymentUI() {
+		var chosen = 'Cash on delivery';
+		cards.forEach(function (inp) {
+			var label = inp.closest('.sb-pay');
+			if (inp.checked) {
+				chosen = inp.value;
+				if (label) label.classList.add('active');
+			} else if (label) {
+				label.classList.remove('active');
+			}
+		});
+		if (!btn) return;
+		if (chosen === 'bKash') {
+			btn.innerHTML = 'Proceed to bKash Payment <i class="fa fa-arrow-right ml-1"></i>';
+		} else if (chosen === 'Nagad') {
+			btn.innerHTML = 'Proceed to Nagad Payment <i class="fa fa-arrow-right ml-1"></i>';
+		} else {
+			btn.innerHTML = 'Place order <i class="fa fa-arrow-right ml-1"></i>';
+		}
+	}
+	cards.forEach(function (inp) { inp.addEventListener('change', syncPaymentUI); });
+	syncPaymentUI();
+})();
+</script>
+{% endblock %}

@@ -1,174 +1,104 @@
 {% extends 'base.html' %}
 
-
+{% block title %}Menu | SkyBite Drone Food Delivery{% endblock %}
 
 {% block content %}
- <!-- ========================= SECTION PAGETOP ========================= -->
-<section class="section-pagetop bg">
+<!-- ========================= PAGE TOP ========================= -->
+<section class="sb-pagetop">
 <div class="container">
+	<div class="sb-crumb"><a href="{% url 'home' %}">Home</a> / Menu</div>
 	{% if 'search' in request.path %}
-	<h2 class="title-page">Search Results</h2>
+	<h2>Search results</h2>
 	{% else %}
-	<h2 class="title-page">Our Store</h2>
+	<h2>Our menu</h2>
 	{% endif %}
 </div> <!-- container //  -->
 </section>
-<!-- ========================= SECTION INTRO END// ========================= -->
+<!-- ========================= PAGE TOP END// ========================= -->
 
 
 <!-- ========================= SECTION CONTENT ========================= -->
-<section class="section-content padding-y">
+<section class="sb-section-sm">
 <div class="container">
 
+{% include 'includes/alerts.html' %}
+
 <div class="row">
-	<aside class="col-md-3">
+	<aside class="col-lg-3 col-md-4">
 
-<div class="card">
-	<article class="filter-group">
-		<header class="card-header">
-			<a href="#" data-toggle="collapse" data-target="#collapse_1" aria-expanded="true" class="">
-				<i class="icon-control fa fa-chevron-down"></i>
-				<h6 class="title">Categories</h6>
-			</a>
-		</header>
-		<div class="filter-content collapse show" id="collapse_1" style="">
-			<div class="card-body">
-
-				<ul class="list-menu">
-					<li><a href="{% url 'store' %}">All Products  </a></li>
-					{% for category in links %}
-				<li><a href="{{ category.get_url }}"> {{ category.category_name }} </a></li>
-					{% endfor %}
-
-				</ul>
-
-			</div> <!-- card-body.// -->
+		<div class="sb-side">
+			<h6><i class="fa fa-utensils mr-2" style="color:var(--sb-orange)"></i>Categories</h6>
+			<ul class="sb-side-list">
+				<li><a href="{% url 'store' %}" {% if request.path == '/store/' %}class="active"{% endif %}>All dishes <i class="fa fa-chevron-right small"></i></a></li>
+				{% for category in links %}
+				<li><a href="{{ category.get_url }}" {% if request.path == category.get_url %}class="active"{% endif %}>{{ category.category_name }} <i class="fa fa-chevron-right small"></i></a></li>
+				{% endfor %}
+			</ul>
 		</div>
-	</article> <!-- filter-group  .// -->
-	<article class="filter-group">
-		<header class="card-header">
-			<a href="#" data-toggle="collapse" data-target="#collapse_4" aria-expanded="true" class="">
-				<i class="icon-control fa fa-chevron-down"></i>
-				<h6 class="title">Sizes </h6>
-			</a>
-		</header>
-		<div class="filter-content collapse show" id="collapse_4" style="">
-			<div class="card-body">
-			  <label class="checkbox-btn">
-			    <input type="checkbox">
-			    <span class="btn btn-light"> XS </span>
-			  </label>
 
-			  <label class="checkbox-btn">
-			    <input type="checkbox">
-			    <span class="btn btn-light"> SM </span>
-			  </label>
-
-			  <label class="checkbox-btn">
-			    <input type="checkbox">
-			    <span class="btn btn-light"> LG </span>
-			  </label>
-
-			  <label class="checkbox-btn">
-			    <input type="checkbox">
-			    <span class="btn btn-light"> XXL </span>
-			  </label>
-		</div><!-- card-body.// -->
+		<div class="sb-side sb-side-drone d-none d-md-block">
+			<h6>{% include 'includes/drone_icon.html' with icon_class='mr-2' %}Drone delivery</h6>
+			<ul>
+				<li><i class="fa fa-weight-hanging"></i> Up to 500 g per flight</li>
+				<li><i class="fa fa-route"></i> GPS planned route</li>
+				<li><i class="fa fa-hand-holding"></i> Contactless drop</li>
+				<li><i class="fa fa-clock"></i> Hub open 10 AM &ndash; 10 PM</li>
+			</ul>
 		</div>
-	</article> <!-- filter-group .// -->
-
-	<article class="filter-group">
-		<header class="card-header">
-			<a href="#" data-toggle="collapse" data-target="#collapse_3" aria-expanded="true" class="">
-				<i class="icon-control fa fa-chevron-down"></i>
-				<h6 class="title">Price range </h6>
-			</a>
-		</header>
-		<div class="filter-content collapse show" id="collapse_3" style="">
-			<div class="card-body">
-
-				<div class="form-row">
-				<div class="form-group col-md-6">
-				  <label>Min</label>
-				  <!-- <input class="form-control" placeholder="$0" type="number"> -->
-				  	<select class="mr-2 form-control">
-						<option value="0">$0</option>
-						<option value="50">$50</option>
-						<option value="100">$100</option>
-						<option value="150">$150</option>
-						<option value="200">$200</option>
-						<option value="500">$500</option>
-						<option value="1000">$1000</option>
-					</select>
-				</div>
-				<div class="form-group text-right col-md-6">
-				  <label>Max</label>
-				  	<select class="mr-2 form-control">
-						<option value="50">$50</option>
-						<option value="100">$100</option>
-						<option value="150">$150</option>
-						<option value="200">$200</option>
-						<option value="500">$500</option>
-						<option value="1000">$1000</option>
-						<option value="2000">$2000+</option>
-					</select>
-				</div>
-				</div> <!-- form-row.// -->
-				<button class="btn btn-block btn-primary">Apply</button>
-			</div><!-- card-body.// -->
-		</div>
-	</article> <!-- filter-group .// -->
-
-</div> <!-- card.// -->
 
 	</aside> <!-- col.// -->
-	<main class="col-md-9">
+	<main class="col-lg-9 col-md-8">
 
-<header class="border-bottom mb-4 pb-3">
-		<div class="form-inline">
-			<span class="mr-md-auto">{{ product_count }} Items found </span>
+<div class="d-flex justify-content-between align-items-center mb-4">
+	<span class="text-muted"><b class="text-dark">{{ product_count }}</b> dishes found</span>
+	<span class="text-muted small d-none d-sm-inline">{% include 'includes/drone_icon.html' with icon_class='text-primary mr-1' %} Every dish ships by drone</span>
+</div>
 
-		</div>
-</header><!-- sect-heading -->
-
-<div class="row">
+<div class="row sb-menu-grid">
 	{% if products %}
   {% for product in products %}
-	<div class="col-md-4">
-		<figure class="card card-product-grid">
-			<div class="img-wrap">
-
-				<img src="{{ product.image.url }}">
-
-			</div> <!-- img-wrap.// -->
-			<figcaption class="info-wrap">
-				<div class="fix-height">
-					<a href="{}" class="title">{{ product.name }}</a>
-					<div class="price-wrap mt-2">
-						<span class="price">${{ product.price|floatformat:2 }}</span>
-						<del class="price-old">${{ product.old_price|floatformat:2 }}</del>
-					</div> <!-- price-wrap.// -->
+	<div class="col-lg-4 col-sm-6 mb-4 sb-col">
+		<div class="sb-food-card">
+			<a href="{{ product.get_url }}" class="sb-food-img">
+				<img src="{{ product.image.url }}" alt="{{ product.product_name }}" loading="lazy">
+				{% if product.stock <= 0 %}
+				<span class="sb-badge">Sold out</span>
+				{% else %}
+				<span class="sb-badge">{% include 'includes/drone_icon.html' %} Drone delivery</span>
+				{% endif %}
+			</a>
+			<div class="sb-food-body">
+				<span class="sb-food-cat">{{ product.category.category_name }}</span>
+				<a href="{{ product.get_url }}" class="sb-food-title">{{ product.product_name }}</a>
+				<div class="sb-food-meta">{% with rc=product.countReview %}{% if rc %}<span class="sb-card-rating"><i class="fa fa-star"></i> {{ product.averageReview }} ({{ rc }})</span> &nbsp; {% endif %}{% endwith %}<i class="fa fa-fire"></i> Hot &amp; sealed &nbsp; <i class="fa fa-leaf"></i> Fresh</div>
+				<div class="sb-food-foot">
+					<span class="sb-price"><span class="taka">&#2547;</span>{{ product.price|floatformat:"-2" }}</span>
+					<a href="{{ product.get_url }}" class="btn btn-primary btn-sm">View &amp; order</a>
 				</div>
-				<a href="{{ product.get_url }}" class="btn btn-block btn-success">View Details  </a>
-			</figcaption>
-		</figure>
+			</div>
+		</div>
 	</div> <!-- col.// -->
   {% endfor %}
 	{% else %}
-	<div>
-		<h2 class="text-center text-danger">No Results found Please Try again</h2>
+	<div class="col-12">
+		<div class="sb-empty">
+			<div class="ic"><i class="fa fa-search"></i></div>
+			<h5>No dishes found</h5>
+			<p class="text-muted">Try another word, or browse the full menu.</p>
+			<a href="{% url 'store' %}" class="btn btn-primary">See full menu</a>
+		</div>
 	</div>
 	{% endif %}
 </div> <!-- row end.// -->
 
 
-<nav class="mt-4" aria-label="Page navigation sample">
+<nav class="mt-2" aria-label="Menu pages">
     {% if products.has_other_pages %}
-    <ul class="pagination">
+    <ul class="pagination justify-content-center">
         {% if products.has_previous %}
-            <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}">Previous</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}"><i class="fa fa-chevron-left"></i></a></li>
         {% else %}
-            <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+            <li class="page-item disabled"><a class="page-link" href="#"><i class="fa fa-chevron-left"></i></a></li>
         {% endif %}
 
         {% for i in products.paginator.page_range %}
@@ -180,9 +110,9 @@
         {% endfor %}
 
         {% if products.has_next %}
-            <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}">Next</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}"><i class="fa fa-chevron-right"></i></a></li>
         {% else %}
-            <li class="page-item disabled"><a class="page-link" href="#">Next</a></li>
+            <li class="page-item disabled"><a class="page-link" href="#"><i class="fa fa-chevron-right"></i></a></li>
         {% endif %}
     </ul>
     {% endif %}

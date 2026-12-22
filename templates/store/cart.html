@@ -1,118 +1,112 @@
 {% extends 'base.html' %}
 {% load static %}
+
+{% block title %}Your order | SkyBite{% endblock %}
+
 {% block content %}
-<section class="section-content padding-y bg">
+<section class="sb-pagetop">
+<div class="container">
+	<div class="sb-crumb"><a href="{% url 'home' %}">Home</a> / Your order</div>
+	<h2>Your order</h2>
+</div>
+</section>
+
+<section class="sb-section-sm">
 <div class="container">
 
-<!-- ============================ COMPONENT 1 ================================= -->
+<!-- ============================ ORDER ================================= -->
+	{% include 'includes/alerts.html' %}
 	{% if not cart_items %}
 
-	<h2 class="text-center">your cart empty </h2>
-
-	<div class="text-center">
-		<a href="{% url 'store' %}" class="btn btn-primary">Continue Shopping</a>
+	<div class="sb-empty">
+		<div class="ic"><i class="fa fa-shopping-bag"></i></div>
+		<h4>Your order is empty</h4>
+		<p class="text-muted">The drone is waiting. Add something tasty to get it flying.</p>
+		<a href="{% url 'store' %}" class="btn btn-primary">Browse the menu</a>
 	</div>
-
 
 	{% else %}
 <div class="row">
-	<aside class="col-lg-9">
-<div class="card">
-<table class="table table-borderless table-shopping-cart">
-<thead class="text-muted">
-<tr class="small text-uppercase">
-  <th scope="col">Product</th>
-  <th scope="col" width="120">Quantity</th>
-  <th scope="col" width="120">Price</th>
-  <th scope="col" class="text-right" width="200"> </th>
-</tr>
-</thead>
-<tbody>
-{% for cart_item in cart_items %}
-<tr>
-	<td>
-		<figure class="itemside align-items-center">
-			<div class="aside"><img src="{{ cart_item.product.image.url }}" class="img-sm"></div>
-			<figcaption class="info">
-				<a href="{{ cart_item.product.get_url }}" class="title text-dark">{{ cart_item.product.product_name }}</a>
-				<p class="text-muted small">
-					{% if cart_item.variation.all %}
-						{% for variation in cart_item.variation.all %}
-							{{ variation.variation_category | capfirst }}: {{ variation.variation_value | capfirst }}<br>
-						{% endfor %}
-					{% endif %}
-				</p>
-			</figcaption>
-		</figure>
-	</td>
-	<td>
-    <div class="col">
-        <div class="input-group input-spinner">
-            <div class="input-group-prepend">
-                <a href="{% url 'remove_cart' cart_item.product.id cart_item.id  %}" class="btn btn-light"> <i class="fa fa-minus"></i> </a>
-            </div>
-            <input type="text" class="form-control" value="{{ cart_item.quantity }}" readonly>
-            <div class="input-group-append">
-    <form action="{% url 'cart_add' cart_item.product.id %}" method="POST">
-        {% csrf_token %}
-        {% for item in cart_item.variation.all %}
-            <input type="hidden" name="{{ item.variation_category|lower }}" value="{{ item.variation_value|capfirst }}">
-        {% endfor %}
-        <button class="btn btn-light" type="submit"> <i class="fa fa-plus"></i> </button>
-    </form>
-</div>
-        </div>
-    </div>
-</td>
-	<td>
-		<div class="price-wrap">
-			<var class="price">${{ cart_item.sub_total  }}</var>
-			<small class="text-muted"> ${{ cart_item.product.price }} </small>
-		</div> <!-- price-wrap .// -->
-	</td>
-	<td class="text-right">
-	<a href="{% url 'remove_cart_item' cart_item.product.id cart_item.id  %}" onclick="return confirm('Are you sure you want to remove this item from your cart?')" class="btn btn-danger"> Remove</a>
-	</td>
-</tr>
+	<div class="col-lg-8">
 
+{% for cart_item in cart_items %}
+<div class="sb-cart-item">
+	<div class="thumb"><img src="{{ cart_item.product.image.url }}" alt="{{ cart_item.product.product_name }}"></div>
+	<div class="info">
+		<a href="{{ cart_item.product.get_url }}">{{ cart_item.product.product_name }}</a>
+		<div class="opts">
+			{% if cart_item.variation.all %}
+				{% for variation in cart_item.variation.all %}
+					{% if variation.variation_category == 'color' %}Flavour{% elif variation.variation_category == 'size' %}Portion{% else %}{{ variation.variation_category | capfirst }}{% endif %}: {{ variation.variation_value | capfirst }}<br>
+				{% endfor %}
+			{% else %}
+				{{ cart_item.product.category.category_name }}
+			{% endif %}
+		</div>
+	</div>
+
+	<!-- quantity: minus = remove_cart, plus = cart_add (same as before) -->
+	<div class="sb-qty">
+		<a href="{% url 'remove_cart' cart_item.product.id cart_item.id  %}" title="One less"><i class="fa fa-minus"></i></a>
+		<span>{{ cart_item.quantity }}</span>
+		<form action="{% url 'cart_add' cart_item.product.id %}" method="POST">
+			{% csrf_token %}
+			{% for item in cart_item.variation.all %}
+				<input type="hidden" name="{{ item.variation_category|lower }}" value="{{ item.variation_value|capfirst }}">
+			{% endfor %}
+			<button type="submit" title="One more"><i class="fa fa-plus"></i></button>
+		</form>
+	</div>
+
+	<div class="sb-line-price">
+		<b><span class="taka">&#2547;</span>{{ cart_item.sub_total|floatformat:"-2" }}</b>
+		<small><span class="taka">&#2547;</span>{{ cart_item.product.price|floatformat:"-2" }} each</small>
+	</div>
+
+	<a href="{% url 'remove_cart_item' cart_item.product.id cart_item.id  %}" onclick="return confirm('Are you sure you want to remove this item from your cart?')" class="sb-remove" title="Remove"><i class="fa fa-trash-alt"></i></a>
+</div>
 {% endfor %}
 
-</tbody>
-</table>
-</div> <!-- card.// -->
+	<a href="{% url 'store' %}" class="btn btn-soft mt-2"><i class="fa fa-arrow-left mr-1"></i> Add more food</a>
 
-	</aside> <!-- col.// -->
-	<aside class="col-lg-3">
+	</div> <!-- col.// -->
+	<aside class="col-lg-4 mt-4 mt-lg-0">
 
-		<div class="card">
-		<div class="card-body">
-			<dl class="dlist-align">
-			  <dt>Total price:</dt>
-			  <dd class="text-right">$69.97</dd>
+		<div class="sb-summary">
+			<h5>Order summary</h5>
+			<dl>
+			  <dt>Items ({{ quantity }})</dt>
+			  <dd><span class="taka">&#2547;</span>{{ total|floatformat:2 }}</dd>
 			</dl>
-			<dl class="dlist-align">
-			  <dt>Tax:</dt>
-			  <dd class="text-right"> ${{ tax|floatformat:2 }}</dd>
+			<dl>
+			  <dt>VAT (2%)</dt>
+			  <dd><span class="taka">&#2547;</span>{{ tax|floatformat:2 }}</dd>
 			</dl>
-			<dl class="dlist-align">
-			  <dt>Total:</dt>
-			  <dd class="text-right text-dark b"><strong>${{ grand_total|floatformat:2 }}</strong></dd>
+			<dl>
+			  <dt>Drone delivery charge</dt>
+			  <dd><span class="taka">&#2547;</span>{{ delivery_charge|floatformat:2 }}</dd>
 			</dl>
-			<hr>
-			<p class="text-center mb-3">
-				<img src="{% static 'images/misc/payments.png' %}" height="26">
-			</p>
-			<a href="./place-order.html" class="btn btn-primary btn-block"> Checkout </a>
-			<a href="{% url 'store' %}" class="btn btn-light btn-block">Continue Shopping</a>
-		</div> <!-- card-body.// -->
-		</div> <!-- card.// -->
+			<dl class="grand">
+			  <dt>Total</dt>
+			  <dd><span class="taka">&#2547;</span>{{ grand_total|floatformat:2 }}</dd>
+			</dl>
+
+			<div class="sb-drone-note">
+				{% include 'includes/drone_icon.html' %}
+				<span>Your food will be packed in a sealed box and flown to your drop point by drone.</span>
+			</div>
+
+			<a href="{% url 'checkout' %}" class="btn btn-primary btn-block btn-lg"> Checkout <i class="fa fa-arrow-right ml-1"></i></a>
+			{% if user.id is None %}<p class="small text-muted text-center mt-2 mb-2">You will be asked to sign in first. Your order stays saved.</p>{% endif %}
+			<a href="{% url 'store' %}" class="btn btn-soft btn-block">Continue ordering</a>
+		</div> <!-- sb-summary.// -->
 
 </aside> <!-- col.// -->
 
 
 </div> <!-- row.// -->
 	{% endif  %}
-<!-- ============================ COMPONENT 1 END .// ================================= -->
+<!-- ============================ ORDER END .// ================================= -->
 
 </div> <!-- container .//  -->
 </section>
