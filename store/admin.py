@@ -5,7 +5,7 @@ from .models import Product, Variation, ReviewRating
 # Register your models here.
 
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ['product_name', 'price', 'stock', 'is_available', 'created_at', 'updated_at']
+    list_display = ['product_name', 'price', 'weight_grams', 'stock', 'is_available', 'created_at', 'updated_at']
     prepopulated_fields = {'slug': ('product_name',)}
     search_fields = ['product_name']
 

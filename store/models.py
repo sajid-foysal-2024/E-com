@@ -6,6 +6,10 @@ from accounts.models import Account
 from category.models import Category
 
 
+# Maximum safe parcel weight for one F450 quadcopter flight (in grams)
+DRONE_MAX_PAYLOAD_GRAMS = 500
+
+
 def _stars(value):
     # turn a rating like 3.5 into ['full', 'full', 'full', 'half', 'empty']
     # so the template can draw 5 star icons
@@ -27,6 +31,7 @@ class Product(models.Model):
     slug = models.SlugField(max_length=200, unique=True)
     description = models.TextField(max_length=500,blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2)
+    weight_grams = models.PositiveIntegerField(default=250)     # parcel weight for 500 g drone payload check
     image = models.ImageField(upload_to='photos/products/%Y/%m/%d')
     stock = models.PositiveIntegerField(default=0)
     is_available = models.BooleanField(default=True)

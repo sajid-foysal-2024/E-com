@@ -85,7 +85,7 @@
 
 			<label class="sb-pay{% if selected_payment == 'bKash' %} active{% endif %}" data-method="bKash">
 				<input type="radio" name="payment_choice" value="bKash"{% if selected_payment == 'bKash' %} checked{% endif %}>
-				<span class="sb-pay-ic sb-pay-bkash">bK</span>
+				<span class="sb-pay-logo-box"><img src="{% static 'images/payments/bkash-logo.png' %}" alt="bKash"></span>
 				<span class="flex-grow-1">
 					<b>bKash <span class="sb-demo-pill">Demo</span></b>
 					<small>Instant demo bKash wallet payment (Demo A/C: {{ demo_accounts.bKash.account_number }})</small>
@@ -94,7 +94,7 @@
 
 			<label class="sb-pay{% if selected_payment == 'Nagad' %} active{% endif %}" data-method="Nagad">
 				<input type="radio" name="payment_choice" value="Nagad"{% if selected_payment == 'Nagad' %} checked{% endif %}>
-				<span class="sb-pay-ic sb-pay-nagad">Ng</span>
+				<span class="sb-pay-logo-box"><img src="{% static 'images/payments/nagad-logo.png' %}" alt="Nagad"></span>
 				<span class="flex-grow-1">
 					<b>Nagad <span class="sb-demo-pill">Demo</span></b>
 					<small>Instant demo Nagad wallet payment (Demo A/C: {{ demo_accounts.Nagad.account_number }})</small>
@@ -103,7 +103,7 @@
 
 			<label class="sb-pay{% if selected_payment == 'Cash on delivery' or not selected_payment %} active{% endif %}" data-method="Cash on delivery">
 				<input type="radio" name="payment_choice" value="Cash on delivery"{% if selected_payment == 'Cash on delivery' or not selected_payment %} checked{% endif %}>
-				<span class="sb-pay-ic"><i class="fa fa-money-bill-wave"></i></span>
+				<span class="sb-pay-ic sb-pay-cod-box"><i class="fa fa-money-bill-wave"></i></span>
 				<span class="flex-grow-1">
 					<b>Cash on delivery</b>
 					<small>Pay in cash when the drone drops your food</small>
@@ -149,9 +149,17 @@
 			  <dd><span class="taka">&#2547;</span>{{ grand_total|floatformat:2 }}</dd>
 			</dl>
 
-			<div class="sb-drone-note">
-				{% include 'includes/drone_icon.html' %}
-				<span>One drone carries up to 500 g. Flat &#2547;{{ delivery_charge|floatformat:"-2" }} drone flight fee per order.</span>
+			<div class="sb-payload-box{% if total_weight > max_payload %} sb-payload-over{% endif %}">
+				<div class="d-flex justify-content-between align-items-center mb-1">
+					<span class="small font-weight-bold">{% include 'includes/drone_icon.html' with icon_class='mr-1' %} Drone payload</span>
+					<span class="small font-weight-bold">{{ total_weight }} g / {{ max_payload }} g</span>
+				</div>
+				<div class="sb-payload-bar"><span style="width: {{ weight_percent }}%;"></span></div>
+				{% if total_weight > max_payload %}
+				<small class="d-block mt-2"><i class="fa fa-info-circle mr-1"></i> {{ total_weight }} g total &mdash; dispatched via <b>{{ drones_needed }} sealed drone pods</b> (flat &#2547;{{ delivery_charge|floatformat:"-2" }} fee).</small>
+				{% else %}
+				<small class="d-block mt-2"><i class="fa fa-check-circle mr-1"></i> Fits in <b>1 drone flight</b> (max {{ max_payload }} g) &middot; flat &#2547;{{ delivery_charge|floatformat:"-2" }} fee.</small>
+				{% endif %}
 			</div>
 
 			<button type="submit" class="btn btn-primary btn-block btn-lg" id="sbCheckoutSubmit">Place order <i class="fa fa-arrow-right ml-1"></i></button>

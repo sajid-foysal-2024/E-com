@@ -1,5 +1,6 @@
 import datetime
 from decimal import Decimal
+import math
 import uuid
 
 from django.contrib import messages
@@ -13,6 +14,7 @@ from django.utils import timezone
 
 from carts.models import Cart, CartItem
 from carts.views import _cart_id
+from store.models import DRONE_MAX_PAYLOAD_GRAMS
 from .forms import OrderForm, DemoPaymentForm
 from .models import DELIVERY_CHARGE, Payment, Order, OrderProduct
 
@@ -76,6 +78,16 @@ def _send_order_email(user, order):
     send_email.send()
 
 
+def _weight_info(cart_items):
+    # calculate total parcel weight and how many 500 g drone pods are needed
+    total_weight = sum(item.product.weight_grams * item.quantity for item in cart_items)
+    if total_weight <= 0:
+        return 0, 0, 0
+    drones_needed = max(1, math.ceil(total_weight / DRONE_MAX_PAYLOAD_GRAMS))
+    weight_percent = min(100, int((total_weight * 100) / DRONE_MAX_PAYLOAD_GRAMS))
+    return total_weight, drones_needed, weight_percent
+
+
 @login_required(login_url='login')
 def checkout(request, form=None, selected_payment='Cash on delivery'):
     cart_items = _cart_items(request)
@@ -84,6 +96,7 @@ def checkout(request, form=None, selected_payment='Cash on delivery'):
         return redirect('store')
 
     total, quantity, tax, delivery_charge, grand_total = _totals(cart_items)
+    total_weight, drones_needed, weight_percent = _weight_info(cart_items)
 
     if form is None:
         # fill the form with what we already know about the user
@@ -102,6 +115,10 @@ def checkout(request, form=None, selected_payment='Cash on delivery'):
         'tax': tax,
         'delivery_charge': delivery_charge,
         'grand_total': grand_total,
+        'total_weight': total_weight,
+        'max_payload': DRONE_MAX_PAYLOAD_GRAMS,
+        'drones_needed': drones_needed,
+        'weight_percent': weight_percent,
         'selected_payment': selected_payment,
         'demo_accounts': DEMO_GATEWAY_ACCOUNTS,
     }
@@ -297,3 +314,33 @@ def order_status(request, order_number):
         'status': order.status,
         'flying_seconds': _flying_seconds(order),
     })
+
+
+@login_required(login_url='login')
+def cancel_order(request, order_number):
+    # allow the customer to cancel while the order is still New or Preparing
+    order = get_object_or_404(Order, order_number=order_number, user=request.user)
+    if request.method != 'POST':
+        return redirect('order_detail', order_number=order.order_number)
+
+    if order.status not in ('New', 'Preparing'):
+        messages.error(request, f'Order #{order.order_number} cannot be cancelled now (status: {order.get_status_display()}).')
+        return redirect('order_detail', order_number=order.order_number)
+
+    with transaction.atomic():
+        # restore stock for every dish in the cancelled order
+        order_products = OrderProduct.objects.select_related('product').filter(order=order)
+        for item in order_products:
+            product = item.product
+            product.stock += item.quantity
+            product.save()
+
+        order.status = 'Cancelled'
+        order.save()
+
+        if order.payment and order.is_paid:
+            order.payment.status = 'Refund Pending (Demo)'
+            order.payment.save()
+
+    messages.success(request, f'Order #{order.order_number} has been cancelled and stock has been restored.')
+    return redirect('order_detail', order_number=order.order_number)

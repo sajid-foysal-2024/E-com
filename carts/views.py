@@ -1,4 +1,5 @@
 from decimal import Decimal
+import math
 
 from django.contrib import messages
 from django.core.exceptions import ObjectDoesNotExist
@@ -6,7 +7,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 
 from carts.models import Cart, CartItem
 from orders.models import DELIVERY_CHARGE
-from store.models import Product, Variation
+from store.models import DRONE_MAX_PAYLOAD_GRAMS, Product, Variation
 
 
 # Create your views here.
@@ -112,17 +113,23 @@ def cart(request, total=0, quantity=0, cart_items=None):
     tax = Decimal('0.00')
     delivery_charge = Decimal('0.00')
     grand_total = Decimal('0.00')
+    total_weight = 0
+    drones_needed = 0
+    weight_percent = 0
     try:
         cart = Cart.objects.get(cart_id=_cart_id(request))
         cart_items = CartItem.objects.filter(cart=cart, is_active=True)
         for cart_item in cart_items:
             total += (cart_item.product.price * cart_item.quantity)
             quantity += cart_item.quantity
+            total_weight += (cart_item.product.weight_grams * cart_item.quantity)
 
         if quantity > 0:
             tax = (2 * total) / 100
             delivery_charge = DELIVERY_CHARGE
             grand_total = total + tax + delivery_charge
+            drones_needed = max(1, math.ceil(total_weight / DRONE_MAX_PAYLOAD_GRAMS))
+            weight_percent = min(100, int((total_weight * 100) / DRONE_MAX_PAYLOAD_GRAMS))
 
     except ObjectDoesNotExist:
         pass
@@ -134,6 +141,10 @@ def cart(request, total=0, quantity=0, cart_items=None):
         'tax': tax,
         'delivery_charge': delivery_charge,
         'grand_total': grand_total,
+        'total_weight': total_weight,
+        'max_payload': DRONE_MAX_PAYLOAD_GRAMS,
+        'drones_needed': drones_needed,
+        'weight_percent': weight_percent,
     }
 
     return render(request, 'store/cart.html', context)

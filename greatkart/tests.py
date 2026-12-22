@@ -413,3 +413,81 @@ class SkyBiteQATests(TestCase):
         self.assertRedirects(r_edit, reverse('edit_profile'))
         self.user.refresh_from_db()
         self.assertEqual(self.user.first_name, 'Updated')
+
+    # ---------- 7. Store sorting, 500g payload check, cancel & print receipt ----------
+    def test_store_sorting_and_drone_payload_meter(self):
+        cheap = Product.objects.create(
+            product_name='A Budget Snack', slug='a-budget-snack', description='Light snack',
+            price=Decimal('120.00'), weight_grams=180, stock=10, is_available=True,
+            category=self.cat, image=_img('cheap.png'),
+        )
+        self.product.weight_grams = 380
+        self.product.save()
+
+        # Price low-to-high puts cheap (120) before Kacchi (380)
+        r_asc = self.client.get(reverse('store') + '?sort=price_asc')
+        self.assertEqual(r_asc.status_code, 200)
+        names_asc = [p.slug for p in r_asc.context['products']]
+        self.assertLess(names_asc.index('a-budget-snack'), names_asc.index('kacchi-biryani'))
+
+        # Price high-to-low puts Kacchi (380) before cheap (120)
+        r_desc = self.client.get(reverse('store') + '?sort=price_desc')
+        names_desc = [p.slug for p in r_desc.context['products']]
+        self.assertLess(names_desc.index('kacchi-biryani'), names_desc.index('a-budget-snack'))
+
+        # Payload check: 1 x 380 g fits in 1 drone; + 1 x 180 g = 560 g requires 2 drones
+        self.client.post(reverse('cart_add', args=[self.product.id]))
+        c1 = self.client.get(reverse('cart'))
+        self.assertEqual(c1.context['total_weight'], 380)
+        self.assertEqual(c1.context['drones_needed'], 1)
+
+        self.client.post(reverse('cart_add', args=[cheap.id]))
+        c2 = self.client.get(reverse('cart'))
+        self.assertEqual(c2.context['total_weight'], 560)
+        self.assertEqual(c2.context['drones_needed'], 2)
+
+    def test_customer_cancel_order_restores_stock_and_blocks_flying(self):
+        self.client.force_login(self.user)
+        # Place paid bKash order (stock 5 -> 4)
+        self.client.post(reverse('cart_add', args=[self.product.id]))
+        self.client.post(reverse('place_order'), {
+            'first_name': 'Buyer', 'last_name': 'One',
+            'phone': '01700000001', 'email': 'buyer@example.com',
+            'address_line_1': 'Road 5', 'address_line_2': '',
+            'area': 'Mohammadpur', 'drop_point': 'Rooftop', 'order_note': '',
+            'payment_choice': 'bKash',
+        })
+        order = Order.objects.order_by('-id').first()
+        self.client.post(reverse('demo_payment', args=[order.order_number]), {
+            'action': 'confirm', 'wallet_number': '01700000001', 'otp': '123456', 'pin': '12345',
+        })
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 4)
+
+        # Order detail contains Print receipt and Cancel order controls
+        r_det = self.client.get(reverse('order_detail', args=[order.order_number]))
+        self.assertContains(r_det, 'Print receipt')
+        self.assertContains(r_det, 'Cancel order')
+
+        # Other user cannot cancel (IDOR)
+        self.client.force_login(self.other_user)
+        self.assertEqual(self.client.post(reverse('cancel_order', args=[order.order_number])).status_code, 404)
+
+        # Owner cancels New order -> Cancelled, stock restored 4 -> 5, payment marked refund pending
+        self.client.force_login(self.user)
+        r_can = self.client.post(reverse('cancel_order', args=[order.order_number]))
+        self.assertRedirects(r_can, reverse('order_detail', args=[order.order_number]))
+        order.refresh_from_db()
+        self.product.refresh_from_db()
+        self.assertEqual(order.status, 'Cancelled')
+        self.assertEqual(self.product.stock, 5)
+        self.assertEqual(order.payment.status, 'Refund Pending (Demo)')
+
+        # Flying order cannot be cancelled
+        order.status = 'Flying'
+        order.save()
+        self.client.post(reverse('cancel_order', args=[order.order_number]))
+        order.refresh_from_db()
+        self.product.refresh_from_db()
+        self.assertEqual(order.status, 'Flying')
+        self.assertEqual(self.product.stock, 5)

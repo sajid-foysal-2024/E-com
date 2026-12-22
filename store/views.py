@@ -16,27 +16,37 @@ from store.forms import ReviewForm
 from store.models import ReviewRating
 
 
+def _sort_products(queryset, sort_key):
+    # apply menu sorting option chosen by the customer
+    if sort_key == 'price_asc':
+        return queryset.order_by('price', '-id')
+    if sort_key == 'price_desc':
+        return queryset.order_by('-price', '-id')
+    if sort_key == 'name':
+        return queryset.order_by('product_name')
+    return queryset.order_by('-id')
+
+
 def store(request, category_slug=None):
+    sort = request.GET.get('sort', 'newest')
     if category_slug is not None:
         category = get_object_or_404(Category, slug=category_slug)
-        products = Product.objects.filter(category=category, is_available=True).order_by('-id')
-        paginator = Paginator(products, 4)
+        products = _sort_products(Product.objects.filter(category=category, is_available=True), sort)
+        paginator = Paginator(products, 9)
         page = request.GET.get('page')
         page_products = paginator.get_page(page)
     else:
-        products = Product.objects.filter(is_available=True).order_by('-id')
-        paginator = Paginator(products, 4)
+        products = _sort_products(Product.objects.filter(is_available=True), sort)
+        paginator = Paginator(products, 9)
         page = request.GET.get('page')
         page_products = paginator.get_page(page)
 
     product_count = products.count()
 
-
-
     context = {
         'products': page_products,
         'product_count': product_count,
-
+        'current_sort': sort,
     }
     return render(request, 'store/store.html', context)
 
@@ -56,16 +66,21 @@ def product_detail(request, category_slug, product_slug):
 def search(request):
     products = []        # empty result when there is no keyword (before, this case crashed the page)
     product_count = 0
+    keyword = ''
+    sort = request.GET.get('sort', 'newest')
     if 'keyword' in request.GET:
-        keyword=request.GET['keyword']
+        keyword = request.GET['keyword']
         if keyword:
             # search in the dish name and in the description
-            products = Product.objects.filter(is_available=True).order_by('-created_at').filter(Q(description__icontains=keyword) | Q(product_name__icontains=keyword))
+            qs = Product.objects.filter(is_available=True).filter(Q(description__icontains=keyword) | Q(product_name__icontains=keyword))
+            products = _sort_products(qs, sort)
             product_count = products.count()
 
     context={
         'products': products,
         'product_count': product_count,
+        'current_sort': sort,
+        'keyword': keyword,
     }
     return render(request, 'store/store.html', context)
 

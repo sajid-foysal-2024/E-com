@@ -27,7 +27,13 @@
 		<div class="sb-gw-card {% if order.payment_method == 'bKash' %}sb-gw-bkash{% else %}sb-gw-nagad{% endif %}">
 			<div class="sb-gw-head">
 				<div class="d-flex align-items-center">
-					<span class="sb-gw-logo">{% if order.payment_method == 'bKash' %}bK{% else %}Ng{% endif %}</span>
+					<span class="sb-gw-logo-box">
+						{% if order.payment_method == 'bKash' %}
+						<img src="{% static 'images/payments/bkash-logo.png' %}" alt="bKash">
+						{% else %}
+						<img src="{% static 'images/payments/nagad-logo.png' %}" alt="Nagad">
+						{% endif %}
+					</span>
 					<div>
 						<h4 class="mb-0 text-white">{{ order.payment_method }} Payment Gateway</h4>
 						<small>Merchant: SkyBite Drone Delivery &middot; Order #{{ order.order_number }}</small>

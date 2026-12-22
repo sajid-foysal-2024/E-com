@@ -851,8 +851,13 @@ body.sb-noscroll { overflow: hidden; }
 .sb-pay b { display: block; color: var(--sb-heading); font-size: 15px; }
 .sb-pay small { color: var(--sb-body); font-size: 12.5px; }
 .sb-pay-ic { width: 40px; height: 40px; border-radius: 10px; background: var(--sb-surface-2); border: 1px solid var(--sb-border); display: inline-flex; align-items: center; justify-content: center; color: var(--bs-primary); font-weight: 800; font-size: 14px; flex-shrink: 0; }
-.sb-pay-bkash { background: #E2136E; border-color: #E2136E; color: #FFFFFF !important; }
-.sb-pay-nagad { background: linear-gradient(135deg, #E52820, #F7941D); border-color: #E52820; color: #FFFFFF !important; }
+.sb-pay-cod-box { width: 84px; height: 42px; font-size: 18px; }
+.sb-pay-logo-box { width: 84px; height: 42px; padding: 6px 10px; border-radius: 10px; background: #FFFFFF; border: 1px solid rgba(0, 0, 0, .08); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, .08); }
+.sb-pay-logo-box img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
+.sb-gw-logo-box { height: 48px; padding: 7px 14px; border-radius: 12px; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; margin-right: 14px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); }
+.sb-gw-logo-box img { height: 30px; width: auto; object-fit: contain; display: block; }
+.sb-pay-inline-logo { display: inline-flex; align-items: center; background: #FFFFFF; padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(0, 0, 0, .08); vertical-align: middle; }
+.sb-pay-inline-logo img { height: 18px; width: auto; object-fit: contain; display: block; }
 .sb-pay[data-method="bKash"].active { border-color: #E2136E; background: rgba(226, 19, 110, .12); }
 .sb-pay[data-method="Nagad"].active { border-color: #E52820; background: rgba(229, 40, 32, .12); }
 .sb-demo-pill { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; border-radius: 50px; background: var(--sb-accent-soft); color: var(--bs-primary); margin-left: 6px; vertical-align: middle; }
@@ -1016,4 +1021,27 @@ a.sb-rating:hover span { color: var(--bs-primary); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .sb-drone, .sb-prop, .sb-cloud, .sb-footer { animation: none; }
+}
+
+/* ---------- Menu Sort, Drone Payload Meter & Cancel Button ---------- */
+.sb-sort-select { min-width: 170px; border-radius: 50px !important; height: 36px; padding-left: 14px; padding-right: 28px; }
+.sb-payload-box { background: var(--sb-accent-soft); border: 1px solid var(--sb-accent-ring); border-radius: 12px; padding: 14px; margin: 18px 0; color: var(--sb-heading); }
+.sb-payload-box small { color: var(--sb-body-strong); line-height: 1.45; }
+.sb-payload-bar { height: 7px; border-radius: 50px; background: var(--sb-surface-2); overflow: hidden; }
+.sb-payload-bar span { display: block; height: 100%; border-radius: 50px; background: #16A34A; transition: width .25s ease; }
+.sb-payload-over { background: rgba(245, 158, 11, .14); border-color: rgba(245, 158, 11, .45); }
+.sb-payload-over .sb-payload-bar span { background: #F59E0B; }
+.btn-danger-soft { background: rgba(239, 68, 68, .14); border: 1px solid rgba(239, 68, 68, .4); color: #FCA5A5; border-radius: 50px; font-weight: 600; }
+.btn-danger-soft:hover { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
+:root[data-theme="light"] .btn-danger-soft { background: #FEF2F2; border-color: #FECACA; color: #B91C1C; }
+:root[data-theme="light"] .btn-danger-soft:hover { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
+
+/* ---------- Clean Print Receipt Styles ---------- */
+@media print {
+  .sb-topbar, .sb-header, .sb-footer, .back-to-top, .sb-no-print, .sb-crumb { display: none !important; }
+  body, .sb-pagetop, .sb-section-sm, .sb-box, .sb-success { background: #FFFFFF !important; color: #111827 !important; box-shadow: none !important; }
+  .sb-pagetop { padding: 12px 0 !important; border-bottom: 2px solid #111827 !important; }
+  .sb-pagetop h2, .sb-box-title, .sb-box b, .sb-totals dd, .sb-kv dd, h2, h5 { color: #111827 !important; }
+  .sb-box, .sb-success { border: 1px solid #D1D5DB !important; padding: 16px !important; }
+  main.col-lg-9 { flex: 0 0 100% !important; max-width: 100% !important; }
 }

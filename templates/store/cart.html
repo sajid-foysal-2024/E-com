@@ -91,9 +91,17 @@
 			  <dd><span class="taka">&#2547;</span>{{ grand_total|floatformat:2 }}</dd>
 			</dl>
 
-			<div class="sb-drone-note">
-				{% include 'includes/drone_icon.html' %}
-				<span>Your food will be packed in a sealed box and flown to your drop point by drone.</span>
+			<div class="sb-payload-box{% if total_weight > max_payload %} sb-payload-over{% endif %}">
+				<div class="d-flex justify-content-between align-items-center mb-1">
+					<span class="small font-weight-bold">{% include 'includes/drone_icon.html' with icon_class='mr-1' %} Drone payload</span>
+					<span class="small font-weight-bold">{{ total_weight }} g / {{ max_payload }} g</span>
+				</div>
+				<div class="sb-payload-bar"><span style="width: {{ weight_percent }}%;"></span></div>
+				{% if total_weight > max_payload %}
+				<small class="d-block mt-2"><i class="fa fa-info-circle mr-1"></i> Exceeds 1 drone's {{ max_payload }} g limit &mdash; SkyBite will split into <b>{{ drones_needed }} sealed drone pods</b>.</small>
+				{% else %}
+				<small class="d-block mt-2"><i class="fa fa-check-circle mr-1"></i> Fits safely in <b>1 F450 drone flight</b> (max {{ max_payload }} g).</small>
+				{% endif %}
 			</div>
 
 			<a href="{% url 'checkout' %}" class="btn btn-primary btn-block btn-lg"> Checkout <i class="fa fa-arrow-right ml-1"></i></a>

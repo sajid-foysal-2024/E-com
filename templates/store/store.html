@@ -49,9 +49,18 @@
 	</aside> <!-- col.// -->
 	<main class="col-lg-9 col-md-8">
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-	<span class="text-muted"><b class="text-dark">{{ product_count }}</b> dishes found</span>
-	<span class="text-muted small d-none d-sm-inline">{% include 'includes/drone_icon.html' with icon_class='text-primary mr-1' %} Every dish ships by drone</span>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 sb-store-bar">
+	<span class="text-muted mb-2 mb-sm-0"><b class="text-dark">{{ product_count }}</b> dishes found</span>
+	<form method="GET" class="sb-sort-form d-flex align-items-center">
+		{% if keyword %}<input type="hidden" name="keyword" value="{{ keyword }}">{% endif %}
+		<label for="sbSortSelect" class="small text-muted mr-2 mb-0">Sort by:</label>
+		<select id="sbSortSelect" name="sort" class="form-control form-control-sm sb-sort-select" onchange="this.form.submit()">
+			<option value="newest"{% if current_sort == 'newest' or not current_sort %} selected{% endif %}>Newest</option>
+			<option value="price_asc"{% if current_sort == 'price_asc' %} selected{% endif %}>Price: Low to High</option>
+			<option value="price_desc"{% if current_sort == 'price_desc' %} selected{% endif %}>Price: High to Low</option>
+			<option value="name"{% if current_sort == 'name' %} selected{% endif %}>Name: A &ndash; Z</option>
+		</select>
+	</form>
 </div>
 
 <div class="row sb-menu-grid">
@@ -70,7 +79,7 @@
 			<div class="sb-food-body">
 				<span class="sb-food-cat">{{ product.category.category_name }}</span>
 				<a href="{{ product.get_url }}" class="sb-food-title">{{ product.product_name }}</a>
-				<div class="sb-food-meta">{% with rc=product.countReview %}{% if rc %}<span class="sb-card-rating"><i class="fa fa-star"></i> {{ product.averageReview }} ({{ rc }})</span> &nbsp; {% endif %}{% endwith %}<i class="fa fa-fire"></i> Hot &amp; sealed &nbsp; <i class="fa fa-leaf"></i> Fresh</div>
+				<div class="sb-food-meta">{% with rc=product.countReview %}{% if rc %}<span class="sb-card-rating"><i class="fa fa-star"></i> {{ product.averageReview }} ({{ rc }})</span> &nbsp; {% endif %}{% endwith %}<i class="fa fa-fire"></i> Hot &nbsp; <i class="fa fa-weight-hanging"></i> {{ product.weight_grams }} g</div>
 				<div class="sb-food-foot">
 					<span class="sb-price"><span class="taka">&#2547;</span>{{ product.price|floatformat:"-2" }}</span>
 					<a href="{{ product.get_url }}" class="btn btn-primary btn-sm">View &amp; order</a>
@@ -96,21 +105,21 @@
     {% if products.has_other_pages %}
     <ul class="pagination justify-content-center">
         {% if products.has_previous %}
-            <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}"><i class="fa fa-chevron-left"></i></a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}{% if current_sort and current_sort != 'newest' %}&amp;sort={{ current_sort }}{% endif %}"><i class="fa fa-chevron-left"></i></a></li>
         {% else %}
             <li class="page-item disabled"><a class="page-link" href="#"><i class="fa fa-chevron-left"></i></a></li>
         {% endif %}
 
         {% for i in products.paginator.page_range %}
             {% if products.number == i %}
-                <li class="page-item active"><a class="page-link" href="?page={{ i }}">{{ i }}</a></li>
+                <li class="page-item active"><a class="page-link" href="?page={{ i }}{% if current_sort and current_sort != 'newest' %}&amp;sort={{ current_sort }}{% endif %}">{{ i }}</a></li>
             {% else %}
-                <li class="page-item"><a class="page-link" href="?page={{ i }}">{{ i }}</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ i }}{% if current_sort and current_sort != 'newest' %}&amp;sort={{ current_sort }}{% endif %}">{{ i }}</a></li>
             {% endif %}
         {% endfor %}
 
         {% if products.has_next %}
-            <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}"><i class="fa fa-chevron-right"></i></a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}{% if current_sort and current_sort != 'newest' %}&amp;sort={{ current_sort }}{% endif %}"><i class="fa fa-chevron-right"></i></a></li>
         {% else %}
             <li class="page-item disabled"><a class="page-link" href="#"><i class="fa fa-chevron-right"></i></a></li>
         {% endif %}

@@ -14,8 +14,9 @@
 		<span class="sb-eyebrow">Order #{{ order.order_number }}</span>
 		<h2 class="sb-title">Thank you, {{ order.first_name }}! Your food is getting ready.</h2>
 		<p class="sb-sub mx-auto">The kitchen has your order. As soon as it is packed, the drone takes off. We also sent the details to <b>{{ order.email }}</b>.</p>
-		<div class="mt-4">
+		<div class="mt-4 sb-no-print">
 			<a href="{% url 'track_order' order.order_number %}" class="btn btn-primary btn-lg"><i class="fa fa-location-arrow mr-1"></i> Track your drone</a>
+			<button type="button" onclick="window.print()" class="btn btn-soft btn-lg ml-sm-2 mt-2 mt-sm-0"><i class="fa fa-print mr-1"></i> Print receipt</button>
 			<a href="{% url 'my_orders' %}" class="btn btn-soft btn-lg ml-sm-2 mt-2 mt-sm-0">My orders</a>
 		</div>
 	</div>
@@ -53,7 +54,7 @@
 				<dl class="sb-kv"><dt>Address</dt><dd>{{ order.full_address }}</dd></dl>
 				<dl class="sb-kv"><dt>Drop point</dt><dd>{{ order.drop_point }}</dd></dl>
 				{% if order.order_note %}<dl class="sb-kv"><dt>Note</dt><dd>{{ order.order_note }}</dd></dl>{% endif %}
-				<dl class="sb-kv"><dt>Payment</dt><dd>{{ order.payment_method }}{% if order.is_paid %} &middot; <span class="sb-free">Paid</span>{% elif order.payment_method == 'bKash' or order.payment_method == 'Nagad' %} &middot; <span class="text-warning">Pending</span>{% endif %}</dd></dl>
+				<dl class="sb-kv"><dt>Payment</dt><dd>{% if order.payment_method == 'bKash' %}<span class="sb-pay-inline-logo"><img src="{% static 'images/payments/bkash-logo.png' %}" alt="bKash"></span>{% elif order.payment_method == 'Nagad' %}<span class="sb-pay-inline-logo"><img src="{% static 'images/payments/nagad-logo.png' %}" alt="Nagad"></span>{% else %}{{ order.payment_method }}{% endif %}{% if order.is_paid %} &middot; <span class="sb-free">Paid</span>{% elif order.payment_method == 'bKash' or order.payment_method == 'Nagad' %} &middot; <span class="text-warning">Pending</span>{% endif %}</dd></dl>
 				{% if order.payment %}
 				<dl class="sb-kv"><dt>Transaction ID</dt><dd><code>{{ order.payment.payment_id }}</code></dd></dl>
 				<dl class="sb-kv"><dt>Wallet A/C</dt><dd>{{ order.payment.wallet_number }}</dd></dl>
